@@ -394,6 +394,11 @@ in
       # advisory wave is unfixed on the zstd 0.13 / zstd-safe 7.x line that
       # solana-account-decoder pins; the CLI only decompresses trusted RPC
       # responses. Re-evaluate every zstd ID on a solana-client bump.
+      # curve25519-dalek 4.1.3 (RUSTSEC-2026-0620) is an AVX-512 scalar-mult
+      # bug. solana-address 2.9.0 requires ^4.1.3, so the patched 5.1.0 line
+      # cannot be selected. The SBF target has no AVX-512 backend. Host
+      # tooling is nightly, so an AVX-512 CPU can still select that backend
+      # until Solana moves. Re-evaluate on a Solana or Pina bump.
       cargo audit --deny warnings --ignore RUSTSEC-2025-0141 \
         --ignore RUSTSEC-2026-0386 \
         --ignore RUSTSEC-2026-0387 \
@@ -410,7 +415,8 @@ in
         --ignore RUSTSEC-2026-0404 \
         --ignore RUSTSEC-2026-0405 \
         --ignore RUSTSEC-2026-0406 \
-        --ignore RUSTSEC-2026-0410
+        --ignore RUSTSEC-2026-0410 \
+        --ignore RUSTSEC-2026-0620
       cargo audit --deny warnings --ignore RUSTSEC-2025-0141 --file tests/fixtures/mock_switchboard/Cargo.lock \
         --ignore RUSTSEC-2026-0386 \
         --ignore RUSTSEC-2026-0387 \
@@ -427,7 +433,8 @@ in
         --ignore RUSTSEC-2026-0404 \
         --ignore RUSTSEC-2026-0405 \
         --ignore RUSTSEC-2026-0406 \
-        --ignore RUSTSEC-2026-0410
+        --ignore RUSTSEC-2026-0410 \
+        --ignore RUSTSEC-2026-0620
       cargo audit --deny warnings --ignore RUSTSEC-2025-0141 --file tests/fixtures/mock_bubblegum/Cargo.lock \
         --ignore RUSTSEC-2026-0386 \
         --ignore RUSTSEC-2026-0387 \
@@ -444,7 +451,8 @@ in
         --ignore RUSTSEC-2026-0404 \
         --ignore RUSTSEC-2026-0405 \
         --ignore RUSTSEC-2026-0406 \
-        --ignore RUSTSEC-2026-0410
+        --ignore RUSTSEC-2026-0410 \
+        --ignore RUSTSEC-2026-0620
       # Every ignored advisory below roots in the Surfpool harness's bundled
       # legacy stack (surfpool-core: reqwest 0.11, dalek 1/3, webpki 0.101,
       # plus unmaintained transitive leaves). All are host-only test
@@ -455,6 +463,8 @@ in
       # Surfpool test harness via surfpool-types and jsonrpc-client-transports,
       # and not linked into lootbox_program.so); url 2.x is updated to 2.5.9
       # in both the workspace and Surfpool lockfiles.
+      # RUSTSEC-2026-0620 is curve25519-dalek 3.2.0 and 4.1.3 in this harness.
+      # Both are below 5.1.0, and Surfpool/Agave still require the 4.1 line.
       cargo audit \
         --deny warnings \
         --file programs/lootbox_program/tests/surfpool/Cargo.lock \
@@ -501,7 +511,8 @@ in
         --ignore RUSTSEC-2026-0381 \
         --ignore RUSTSEC-2026-0382 \
         --ignore RUSTSEC-2026-0543 \
-        --ignore RUSTSEC-2026-0592
+        --ignore RUSTSEC-2026-0592 \
+        --ignore RUSTSEC-2026-0620
       cargo deny check -D warnings advisories bans sources
       cargo deny \
         --manifest-path programs/lootbox_program/tests/surfpool/Cargo.toml \

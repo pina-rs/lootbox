@@ -20,6 +20,9 @@ ignore = [
 	# surfpool-core/surfpool-sdk/pina_test) and is not linked into
 	# lootbox_program.so; url 2.x is updated to 2.5.9 across all lockfiles.
 	{ id = "RUSTSEC-2026-0592", reason = "url 1.7.2 is reachable only from the Surfpool test harness (surfpool-types and jsonrpc-client-transports) and is not linked into lootbox_program.so" },
+	# curve25519-dalek 3.2.0 and 4.1.3 (RUSTSEC-2026-0620) stay until
+	# Surfpool or Agave can select the patched 5.1.0 line.
+	{ id = "RUSTSEC-2026-0620", reason = "Surfpool and Agave still require dalek 4.1.3" },
 	"RUSTSEC-2026-0543",
 	"RUSTSEC-2026-0387",
 	"RUSTSEC-2026-0391",

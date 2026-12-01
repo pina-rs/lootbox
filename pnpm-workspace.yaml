@@ -15,8 +15,9 @@ allowBuilds:
 
 overrides:
   sharp: ">=0.35.5"
-  "vite@>=7.0.0 <7.3.7": 7.3.7
-  "vite@>=8.3.0 <8.3.3": 8.3.3
+  # CVE-2026-140097: floor the resolved Vite 7 and 8.3 lines.
+  "vite@>=7.0.0 <7.3.8": 7.3.8
+  "vite@>=8.3.0 <8.3.7": 8.3.7
   zod: "^4.6.6"
   "undici@7": "^7.30.1"
   "undici@8": "^8.12.2"

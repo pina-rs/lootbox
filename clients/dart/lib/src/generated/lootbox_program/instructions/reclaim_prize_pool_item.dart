@@ -32,7 +32,7 @@ class ReclaimPrizePoolItemInstructionData {
   final Uint8List creatorHash;
   final BigInt nonce;
   final int index;
-  final List<int> metadata;
+  final Uint8List metadata;
 }
 
 Encoder<ReclaimPrizePoolItemInstructionData>
@@ -52,10 +52,7 @@ getReclaimPrizePoolItemInstructionDataEncoder() {
     (
       'metadata',
       fixEncoderSize(
-        getArrayEncoder(
-          transformEncoder(getU8Encoder(), (int value) => value),
-          size: PrefixedArraySize(getU16Encoder()),
-        ),
+        addEncoderSizePrefix(getBytesEncoder(), getU16Encoder()),
         514,
         allowTruncation: false,
       ),
@@ -92,10 +89,7 @@ getReclaimPrizePoolItemInstructionDataDecoder() {
     (
       'metadata',
       fixDecoderSize(
-        getArrayDecoder(
-          getU8Decoder(),
-          size: PrefixedArraySize(getU16Decoder()),
-        ),
+        addDecoderSizePrefix(getBytesDecoder(), getU16Decoder()),
         514,
       ),
     ),
@@ -128,7 +122,7 @@ getReclaimPrizePoolItemInstructionDataDecoder() {
         creatorHash: map['creatorHash']! as Uint8List,
         nonce: map['nonce']! as BigInt,
         index: map['index']! as int,
-        metadata: map['metadata']! as List<int>,
+        metadata: map['metadata']! as Uint8List,
       ),
       newOffset,
     );
@@ -184,7 +178,7 @@ Instruction getReclaimPrizePoolItemInstruction({
   required Uint8List creatorHash,
   required BigInt nonce,
   required int index,
-  required List<int> metadata,
+  required Uint8List metadata,
 }) {
   final instructionData = ReclaimPrizePoolItemInstructionData(
     poolIndex: poolIndex,

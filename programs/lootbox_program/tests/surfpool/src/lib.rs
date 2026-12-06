@@ -52,6 +52,10 @@ const WRAPPED_SOL_MINT: &str = "So11111111111111111111111111111111111111112";
 const MINT_SPACE: u64 = 82;
 const FUND: u64 = 50_000_000;
 
+/// Pina 0.26's default entrypoint macros consume the SIMD-0449 trailing
+/// account-pointer table, so the Surfpool runtime has to activate it.
+const SIMD_0449_FEATURE: &str = "ptr9umikaeAS7ZBBp2fsfRhie16F1V2jCKA2y6gXNAK";
+
 struct Harness {
 	program_id: pina_test::Pubkey,
 	surfnet: Surfnet,
@@ -128,6 +132,7 @@ impl Harness {
 			// epochs in a one-hour jump; Surfpool 1.5's clock helper uses a
 			// relative slot across epoch boundaries instead of an absolute slot.
 			.slot_time_ms(400)
+			.enable_feature(pina_test::Pubkey::from_str_const(SIMD_0449_FEATURE))
 			.start()
 			.await
 			.map_err(|error| format!("start offline Surfpool: {error}"))?;
@@ -157,6 +162,7 @@ impl Harness {
 		let surfnet = Surfnet::builder()
 			.offline(true)
 			.slot_time_ms(400)
+			.enable_feature(pina_test::Pubkey::from_str_const(SIMD_0449_FEATURE))
 			.payer(payer)
 			.start()
 			.await

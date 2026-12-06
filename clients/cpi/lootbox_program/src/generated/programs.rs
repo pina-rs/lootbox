@@ -11,8 +11,14 @@ use pina::Address;
 use pina::CpiProgramId;
 use pina::Program;
 
-pub const LOOTBOX_PROGRAM_ID: Address =
-	pina::address!("LootKCMiRgk7jcfJiydzgdjEu4WkPce3WdPwepB8J2E");
+/// A fully collateralized random-reward primitive for Solana.
+///
+/// A lootbox definition controls a zero-decimal SPL Token mint. Each token is
+/// one transferable unopened box. Opening burns one token before randomness is
+/// known, records the exact Switchboard commitment, then allocates one escrowed
+/// bundle uniformly without replacement after that commitment is revealed.
+#[allow(rustdoc::broken_intra_doc_links, clippy::doc_lazy_continuation)]
+pub const LOOTBOX_PROGRAM_ID: Address = pina::address!("LootKCMiRgk7jcfJiydzgdjEu4WkPce3WdPwepB8J2E");
 
 /// Marker for the `lootboxProgram` program used by generated CPI builders.
 #[derive(Clone, Copy, Debug)]
@@ -46,10 +52,7 @@ mod tests {
 	/// full rather than only through the constant.
 	#[test]
 	fn binds_the_expected_program_id() {
-		assert_eq!(
-			LOOTBOX_PROGRAM_ID,
-			pina::address!("LootKCMiRgk7jcfJiydzgdjEu4WkPce3WdPwepB8J2E")
-		);
+		assert_eq!(LOOTBOX_PROGRAM_ID, pina::address!("LootKCMiRgk7jcfJiydzgdjEu4WkPce3WdPwepB8J2E"));
 		assert_eq!(LootboxProgram::ID, LOOTBOX_PROGRAM_ID);
 		assert!(is_expected_program(&LOOTBOX_PROGRAM_ID));
 	}

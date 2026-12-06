@@ -7,7 +7,7 @@
  */
 
 import { fixPinaPodEncoderSize, getPinaPodDiscriminatorDecoder, getPinaPodMigrationVersionDecoder } from "../pinaPodCodecs";
-import { combineCodec, fixDecoderSize, fixEncoderSize, getArrayDecoder, getArrayEncoder, getBytesDecoder, getBytesEncoder, getStructDecoder, getStructEncoder, getU16Decoder, getU16Encoder, getU32Decoder, getU32Encoder, getU64Decoder, getU64Encoder, getU8Decoder, getU8Encoder, SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, SolanaError, transformEncoder, type AccountMeta, type Address, type FixedSizeCodec, type FixedSizeDecoder, type FixedSizeEncoder, type Instruction, type InstructionWithAccounts, type InstructionWithData, type ReadonlyAccount, type ReadonlyUint8Array, type WritableAccount } from '@solana/kit';
+import { addDecoderSizePrefix, addEncoderSizePrefix, combineCodec, fixDecoderSize, fixEncoderSize, getBytesDecoder, getBytesEncoder, getStructDecoder, getStructEncoder, getU16Decoder, getU16Encoder, getU32Decoder, getU32Encoder, getU64Decoder, getU64Encoder, getU8Decoder, getU8Encoder, SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, SolanaError, transformEncoder, type AccountMeta, type Address, type FixedSizeCodec, type FixedSizeDecoder, type FixedSizeEncoder, type Instruction, type InstructionWithAccounts, type InstructionWithData, type ReadonlyAccount, type ReadonlyUint8Array, type WritableAccount } from '@solana/kit';
 import { getAccountMetaFactory, type InstructionAccountInput, type InstructionAccountInputAddress, type ResolvedInstructionAccount, type ResolvedInstructionAccountMeta } from '@solana/program-client-core';
 import { LOOTBOX_PROGRAM_PROGRAM_ADDRESS } from '../programs';
 
@@ -39,7 +39,7 @@ nonce: bigint;
 /** Leaf index in the pool's tree; must equal the item's tree index. */
 index: number;
 /** Current canonical Bubblegum V1 `MetadataArgs` Borsh preimage. */
-metadata: Array<number>;  };
+metadata: ReadonlyUint8Array;  };
 
 export type ClaimPrizePoolItemInstructionDataArgs = {
 /**
@@ -58,14 +58,14 @@ nonce: number | bigint;
 /** Leaf index in the pool's tree; must equal the item's tree index. */
 index: number;
 /** Current canonical Bubblegum V1 `MetadataArgs` Borsh preimage. */
-metadata: Array<number>;  };
+metadata: ReadonlyUint8Array;  };
 
 export function getClaimPrizePoolItemInstructionDataEncoder(): FixedSizeEncoder<ClaimPrizePoolItemInstructionDataArgs> {
-    return transformEncoder(getStructEncoder([['discriminator', getU8Encoder()], ['migrationVersion', getU8Encoder()], ['assetIndex', getU8Encoder()], ['root', fixPinaPodEncoderSize(getBytesEncoder(), 32)], ['dataHash', fixPinaPodEncoderSize(getBytesEncoder(), 32)], ['creatorHash', fixPinaPodEncoderSize(getBytesEncoder(), 32)], ['nonce', getU64Encoder()], ['index', getU32Encoder()], ['metadata', fixPinaPodEncoderSize(getArrayEncoder(getU8Encoder(), { size: getU16Encoder() }), 514)]]), (value) => ({ ...value, discriminator: 35, migrationVersion: 0 }));
+    return transformEncoder(getStructEncoder([['discriminator', getU8Encoder()], ['migrationVersion', getU8Encoder()], ['assetIndex', getU8Encoder()], ['root', fixPinaPodEncoderSize(getBytesEncoder(), 32)], ['dataHash', fixPinaPodEncoderSize(getBytesEncoder(), 32)], ['creatorHash', fixPinaPodEncoderSize(getBytesEncoder(), 32)], ['nonce', getU64Encoder()], ['index', getU32Encoder()], ['metadata', fixPinaPodEncoderSize(addEncoderSizePrefix(getBytesEncoder(), getU16Encoder()), 514)]]), (value) => ({ ...value, discriminator: 35, migrationVersion: 0 }));
 }
 
 export function getClaimPrizePoolItemInstructionDataDecoder(): FixedSizeDecoder<ClaimPrizePoolItemInstructionData> {
-    return getStructDecoder([['discriminator', getPinaPodDiscriminatorDecoder(CLAIM_PRIZE_POOL_ITEM_DISCRIMINATOR, getU8Decoder())], ['migrationVersion', getPinaPodMigrationVersionDecoder(0, getU8Decoder())], ['assetIndex', getU8Decoder()], ['root', fixDecoderSize(getBytesDecoder(), 32)], ['dataHash', fixDecoderSize(getBytesDecoder(), 32)], ['creatorHash', fixDecoderSize(getBytesDecoder(), 32)], ['nonce', getU64Decoder()], ['index', getU32Decoder()], ['metadata', fixDecoderSize(getArrayDecoder(getU8Decoder(), { size: getU16Decoder() }), 514)]]);
+    return getStructDecoder([['discriminator', getPinaPodDiscriminatorDecoder(CLAIM_PRIZE_POOL_ITEM_DISCRIMINATOR, getU8Decoder())], ['migrationVersion', getPinaPodMigrationVersionDecoder(0, getU8Decoder())], ['assetIndex', getU8Decoder()], ['root', fixDecoderSize(getBytesDecoder(), 32)], ['dataHash', fixDecoderSize(getBytesDecoder(), 32)], ['creatorHash', fixDecoderSize(getBytesDecoder(), 32)], ['nonce', getU64Decoder()], ['index', getU32Decoder()], ['metadata', fixDecoderSize(addDecoderSizePrefix(getBytesDecoder(), getU16Decoder()), 514)]]);
 }
 
 export function getClaimPrizePoolItemInstructionDataCodec(): FixedSizeCodec<ClaimPrizePoolItemInstructionDataArgs, ClaimPrizePoolItemInstructionData> {

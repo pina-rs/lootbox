@@ -555,7 +555,7 @@ fn assert_fee_vault(account: &AccountView, attachment: &Address, bump: u8) -> Pr
 	let seeds = FeeVault::seeds(attachment).with_bump(bump);
 	account.assert_seeds_with_bump(&seeds.as_slices(), &ID)?;
 
-	if account.owner() != &system::ID || !account.is_data_empty() {
+	if account.owner() != system::ID || !account.is_data_empty() {
 		return Err(lootbox_error(LootboxError::InvalidExclusiveCollection));
 	}
 

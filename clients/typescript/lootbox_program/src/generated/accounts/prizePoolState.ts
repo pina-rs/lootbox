@@ -6,8 +6,8 @@
  * @see https://github.com/codama-idl/codama
  */
 
-import { fixPinaPodEncoderSize, getPinaPodBoundedArrayDecoder, getPinaPodBoundedArrayEncoder, getPinaPodBoundedCountDecoder, getPinaPodBooleanDecoder, getPinaPodDiscriminatorDecoder, getPinaPodMigrationVersionDecoder } from "../pinaPodCodecs";
-import { assertAccountExists, assertAccountsExist, combineCodec, decodeAccount, fetchEncodedAccount, fetchEncodedAccounts, fixDecoderSize, fixEncoderSize, getAddressDecoder, getAddressEncoder, getArrayDecoder, getArrayEncoder, getBooleanDecoder, getBooleanEncoder, getBytesDecoder, getBytesEncoder, getStructDecoder, getStructEncoder, getU16Decoder, getU16Encoder, getU32Decoder, getU32Encoder, getU64Decoder, getU64Encoder, getU8Decoder, getU8Encoder, transformEncoder, type Account, type Address, type Codec, type Decoder, type EncodedAccount, type Encoder, type FetchAccountConfig, type FetchAccountsConfig, type MaybeAccount, type MaybeEncodedAccount, type ReadonlyUint8Array } from '@solana/kit';
+import { fixPinaPodEncoderSize, getPinaPodBoundedBytesDecoder, getPinaPodBoundedBytesEncoder, getPinaPodBoundedCountDecoder, getPinaPodBooleanDecoder, getPinaPodDiscriminatorDecoder, getPinaPodMigrationVersionDecoder } from "../pinaPodCodecs";
+import { addDecoderSizePrefix, addEncoderSizePrefix, assertAccountExists, assertAccountsExist, combineCodec, decodeAccount, fetchEncodedAccount, fetchEncodedAccounts, fixDecoderSize, fixEncoderSize, getAddressDecoder, getAddressEncoder, getBooleanDecoder, getBooleanEncoder, getBytesDecoder, getBytesEncoder, getStructDecoder, getStructEncoder, getU16Decoder, getU16Encoder, getU32Decoder, getU32Encoder, getU64Decoder, getU64Encoder, getU8Decoder, getU8Encoder, transformEncoder, type Account, type Address, type Codec, type Decoder, type EncodedAccount, type Encoder, type FetchAccountConfig, type FetchAccountsConfig, type MaybeAccount, type MaybeEncodedAccount, type ReadonlyUint8Array } from '@solana/kit';
 import { findPrizePoolPda, type PrizePoolSeeds } from '../pdas';
 
 export const PRIZE_POOL_STATE_DISCRIMINATOR = 5;
@@ -72,7 +72,7 @@ bump: number;
  * Holds one bit per deposited item, so its length is `deposit_cursor`
  * divided by eight, rounded up; allocation and reclaim set bits.
  */
-unavailable: Array<number>;  };
+unavailable: ReadonlyUint8Array;  };
 
 export type PrizePoolStateArgs = {
 /**
@@ -121,16 +121,16 @@ bump: number;
  * Holds one bit per deposited item, so its length is `deposit_cursor`
  * divided by eight, rounded up; allocation and reclaim set bits.
  */
-unavailable: Array<number>;  };
+unavailable: ReadonlyUint8Array;  };
 
 /** Gets the encoder for {@link PrizePoolStateArgs} account data. */
 export function getPrizePoolStateEncoder(): Encoder<PrizePoolStateArgs> {
-    return transformEncoder(getStructEncoder([['discriminator', getU8Encoder()], ['migrationVersion', getU8Encoder()], ['authority', getAddressEncoder()], ['bundle', getAddressEncoder()], ['tree', getAddressEncoder()], ['manifestAccumulator', fixPinaPodEncoderSize(getBytesEncoder(), 32)], ['quantity', getU64Encoder()], ['version', getU64Encoder()], ['depositCursor', getU32Encoder()], ['assignedCount', getU32Encoder()], ['claimedCount', getU32Encoder()], ['reclaimedCount', getU32Encoder()], ['assetIndex', getU8Encoder()], ['status', getU8Encoder()], ['hasPreparedItem', getBooleanEncoder()], ['bump', getU8Encoder()], ['unavailable', getPinaPodBoundedArrayEncoder(getArrayEncoder(getU8Encoder(), { size: getU16Encoder() }), 512)]]), (value) => ({ ...value, discriminator: 5, migrationVersion: 0 }));
+    return transformEncoder(getStructEncoder([['discriminator', getU8Encoder()], ['migrationVersion', getU8Encoder()], ['authority', getAddressEncoder()], ['bundle', getAddressEncoder()], ['tree', getAddressEncoder()], ['manifestAccumulator', fixPinaPodEncoderSize(getBytesEncoder(), 32)], ['quantity', getU64Encoder()], ['version', getU64Encoder()], ['depositCursor', getU32Encoder()], ['assignedCount', getU32Encoder()], ['claimedCount', getU32Encoder()], ['reclaimedCount', getU32Encoder()], ['assetIndex', getU8Encoder()], ['status', getU8Encoder()], ['hasPreparedItem', getBooleanEncoder()], ['bump', getU8Encoder()], ['unavailable', getPinaPodBoundedBytesEncoder(addEncoderSizePrefix(getBytesEncoder(), getU16Encoder()), 512)]]), (value) => ({ ...value, discriminator: 5, migrationVersion: 0 }));
 }
 
 /** Gets the decoder for {@link PrizePoolState} account data. */
 export function getPrizePoolStateDecoder(): Decoder<PrizePoolState> {
-    return getStructDecoder([['discriminator', getPinaPodDiscriminatorDecoder(PRIZE_POOL_STATE_DISCRIMINATOR, getU8Decoder())], ['migrationVersion', getPinaPodMigrationVersionDecoder(0, getU8Decoder())], ['authority', getAddressDecoder()], ['bundle', getAddressDecoder()], ['tree', getAddressDecoder()], ['manifestAccumulator', fixDecoderSize(getBytesDecoder(), 32)], ['quantity', getU64Decoder()], ['version', getU64Decoder()], ['depositCursor', getU32Decoder()], ['assignedCount', getU32Decoder()], ['claimedCount', getU32Decoder()], ['reclaimedCount', getU32Decoder()], ['assetIndex', getU8Decoder()], ['status', getU8Decoder()], ['hasPreparedItem', getPinaPodBooleanDecoder()], ['bump', getU8Decoder()], ['unavailable', getPinaPodBoundedArrayDecoder(getArrayDecoder(getU8Decoder(), { size: getU16Decoder() }), getPinaPodBoundedCountDecoder(getU16Decoder() , 512), 512)]]);
+    return getStructDecoder([['discriminator', getPinaPodDiscriminatorDecoder(PRIZE_POOL_STATE_DISCRIMINATOR, getU8Decoder())], ['migrationVersion', getPinaPodMigrationVersionDecoder(0, getU8Decoder())], ['authority', getAddressDecoder()], ['bundle', getAddressDecoder()], ['tree', getAddressDecoder()], ['manifestAccumulator', fixDecoderSize(getBytesDecoder(), 32)], ['quantity', getU64Decoder()], ['version', getU64Decoder()], ['depositCursor', getU32Decoder()], ['assignedCount', getU32Decoder()], ['claimedCount', getU32Decoder()], ['reclaimedCount', getU32Decoder()], ['assetIndex', getU8Decoder()], ['status', getU8Decoder()], ['hasPreparedItem', getPinaPodBooleanDecoder()], ['bump', getU8Decoder()], ['unavailable', getPinaPodBoundedBytesDecoder(addDecoderSizePrefix(getBytesDecoder(), getPinaPodBoundedCountDecoder(getU16Decoder(), 512)), 512)]]);
 }
 
 /** Gets the codec for {@link PrizePoolState} account data. */

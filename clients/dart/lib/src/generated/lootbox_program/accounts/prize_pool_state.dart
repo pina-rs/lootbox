@@ -50,7 +50,7 @@ class PrizePoolState {
   final int status;
   final bool hasPreparedItem;
   final int bump;
-  final List<int> unavailable;
+  final Uint8List unavailable;
 
   @override
   bool operator ==(Object other) =>
@@ -124,11 +124,8 @@ Encoder<PrizePoolState> getPrizePoolStateEncoder() {
     ('bump', getU8Encoder()),
     (
       'unavailable',
-      getPinaPodBoundedArrayEncoder(
-        getArrayEncoder(
-          transformEncoder(getU8Encoder(), (int value) => value),
-          size: PrefixedArraySize(getU16Encoder()),
-        ),
+      getPinaPodBoundedBytesEncoder(
+        addEncoderSizePrefix(getBytesEncoder(), getU16Encoder()),
         512,
       ),
     ),
@@ -178,12 +175,11 @@ Decoder<PrizePoolState> getPrizePoolStateDecoder() {
     ('bump', getU8Decoder()),
     (
       'unavailable',
-      getPinaPodBoundedArrayDecoder(
-        getArrayDecoder(
-          getU8Decoder(),
-          size: PrefixedArraySize(getU16Decoder()),
+      getPinaPodBoundedBytesDecoder(
+        addDecoderSizePrefix(
+          getBytesDecoder(),
+          getPinaPodBoundedCountDecoder(getU16Decoder(), 512),
         ),
-        getPinaPodBoundedCountDecoder(getU16Decoder(), 512),
         512,
       ),
     ),
@@ -225,7 +221,7 @@ Decoder<PrizePoolState> getPrizePoolStateDecoder() {
         status: map['status']! as int,
         hasPreparedItem: map['hasPreparedItem']! as bool,
         bump: map['bump']! as int,
-        unavailable: map['unavailable']! as List<int>,
+        unavailable: map['unavailable']! as Uint8List,
       ),
       newOffset,
     );

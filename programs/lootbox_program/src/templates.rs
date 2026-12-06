@@ -1116,7 +1116,7 @@ fn assert_service_vault(
 	let seeds = ServiceVault::seeds(template).with_bump(state.service_vault_bump);
 	account.assert_seeds_with_bump(&seeds.as_slices(), &ID)?;
 
-	if account.owner() != &system::ID || !account.is_data_empty() {
+	if account.owner() != system::ID || !account.is_data_empty() {
 		return Err(lootbox_error(LootboxError::InvalidServiceAccount));
 	}
 

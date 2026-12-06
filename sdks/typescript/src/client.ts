@@ -1727,7 +1727,7 @@ export class LootboxClient {
 						creatorHash: proof.creatorHash,
 						nonce: proof.nonce,
 						index: proof.leafIndex,
-						metadata: Array.from(resolved.metadata),
+						metadata: resolved.metadata,
 					}),
 				], `Verify PrizePool item ${poolIndex + 1}/${asset.items.length}`);
 				state = await generated.fetchMaybePrizePoolState(this.rpc, pool, {
@@ -2920,7 +2920,7 @@ export class LootboxClient {
 				creatorHash: proof.creatorHash,
 				nonce: proof.nonce,
 				index: proof.leafIndex,
-				metadata: Array.from(current.metadata),
+				metadata: current.metadata,
 			});
 			await this.send([replaceGeneratedTail(
 				reclaim,
@@ -3689,7 +3689,7 @@ export class LootboxClient {
 						creatorHash: proof.creatorHash,
 						nonce: proof.nonce,
 						index: proof.leafIndex,
-						metadata: Array.from(resolved.metadata),
+						metadata: resolved.metadata,
 					});
 					instructions = [replaceGeneratedTail(
 						claim,

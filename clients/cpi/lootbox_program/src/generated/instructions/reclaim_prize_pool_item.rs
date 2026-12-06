@@ -6,13 +6,14 @@
 	clippy::empty_line_after_doc_comments,
 	clippy::too_many_arguments
 )]
+
 #![allow(rustdoc::broken_intra_doc_links)]
 
 use pina::AccountView;
 use pina::CpiContext;
 use pina::CpiHandle;
-use pina::ProgramError;
 use pina::ProgramResult;
+use pina::ProgramError;
 use pina::Signer;
 
 use crate::ProgramAccount;
@@ -157,10 +158,7 @@ impl<'argument> ReclaimPrizePoolItemIx<'argument> {
 			return Err(ProgramError::InvalidInstructionData);
 		}
 		data[114..114 + 2].copy_from_slice(&(self.metadata.len() as u16).to_le_bytes());
-		for (index, value) in self.metadata.iter().enumerate() {
-			let item_offset = 114 + 2 + index;
-			data[item_offset..item_offset + 1].copy_from_slice(&value.to_le_bytes());
-		}
+		data[114 + 2..114 + 2 + self.metadata.len()].copy_from_slice(self.metadata);
 
 		Ok(data)
 	}

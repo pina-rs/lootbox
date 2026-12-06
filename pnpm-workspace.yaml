@@ -21,6 +21,12 @@ overrides:
   zod: "^4.6.6"
   "undici@7": "^7.30.1"
   "undici@8": "^8.12.2"
+  # pnpm 12.10+ fails `pnpm audit --audit-level high` on these patched lines.
+  # cross-spawn 7.0.x: GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f.
+  # ws before 8.23.0: GHSA-37g9-w4hg-h9qr. A range selector left 8.22.0 in place
+  # through isomorphic-ws, so this floor applies to every ws.
+  "cross-spawn@>=7.0.0 <7.1.1": 7.1.1
+  ws: ">=8.23.0"
 
 nodeVersion: 24.13.0
 

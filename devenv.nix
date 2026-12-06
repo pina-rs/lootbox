@@ -6,6 +6,65 @@ let
     # runtime, so it is intentionally absent while the bundle is packaged.
     autoPatchelfIgnoreMissingDeps = [ "librustc_driver-*.so" ];
   });
+
+  # Locked nixpkgs aliases `pnpm` to `pnpm_12` 12.3.4, which is inside
+  # CVE-2026-145650 (12.0.0 <= pnpm < 12.10.0). CI runs this package via
+  # `devenv shell -- pnpm`. The version comes from package.json; the hashes
+  # below are the official 12.26.0 release assets. Linux uses the static
+  # musl builds so the executable does not need a Nix glibc.
+  pnpmVersion = pkgs.lib.head (
+    pkgs.lib.splitString "+" (
+      pkgs.lib.removePrefix "pnpm@" (builtins.fromJSON (builtins.readFile ./package.json)).packageManager
+    )
+  );
+  pnpmRelease =
+    {
+      x86_64-linux = {
+        file = "pnpm-linux-x64-musl.tar.gz";
+        hash = "sha256-aaKQvF8QV0usYQhrlpyQL3PZecah2BBwYAupVAjKu+g=";
+      };
+      aarch64-linux = {
+        file = "pnpm-linux-arm64-musl.tar.gz";
+        hash = "sha256-2Q61KH/nrcJ0Z9BjiOKq+jfjmC3i7E6qCM1xC5s0t7E=";
+      };
+      x86_64-darwin = {
+        file = "pnpm-darwin-x64.tar.gz";
+        hash = "sha256-jSJOtmmjIWKKFnpNwNysvyXTrqRGtnaD+DQKp4WOiAU=";
+      };
+      aarch64-darwin = {
+        file = "pnpm-darwin-arm64.tar.gz";
+        hash = "sha256-O3GooM8/G9uNZcLQa/VFdSAe5KYrfsVo6HSvXDECJ2A=";
+      };
+    }
+    .${pkgs.stdenv.hostPlatform.system};
+  pinnedPnpm = pkgs.stdenvNoCC.mkDerivation {
+    pname = "pnpm";
+    version = pnpmVersion;
+    src = pkgs.fetchurl {
+      url = "https://github.com/pnpm/pnpm/releases/download/v${pnpmVersion}/${pnpmRelease.file}";
+      hash = pnpmRelease.hash;
+    };
+
+    dontUnpack = true;
+    dontConfigure = true;
+    dontBuild = true;
+    dontStrip = true;
+
+    installPhase = ''
+      runHook preInstall
+      tar -xzf "$src" pnpm
+      install -Dm755 pnpm "$out/bin/pnpm"
+      ln -s pnpm "$out/bin/pn"
+      printf '%s\n' '#!/bin/sh' 'exec "$(dirname "$0")/pnpm" dlx "$@"' > "$out/bin/pnpx"
+      chmod 755 "$out/bin/pnpx"
+      ln -s pnpx "$out/bin/pnx"
+      runHook postInstall
+    '';
+
+    meta = {
+      mainProgram = "pnpm";
+    };
+  };
 in
 {
   packages = with pkgs; [
@@ -30,7 +89,8 @@ in
     nodejs_24
     nixfmt
     perl
-    pnpm
+    # Not pkgs.pnpm (nixpkgs pnpm_12 12.3.4, CVE-2026-145650).
+    pinnedPnpm
     rustup
     zlib
   ];

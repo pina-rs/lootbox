@@ -2,7 +2,7 @@
 	"name": "@pina-rs/lootbox-workspace",
 	"private": true,
 	"type": "module",
-	"packageManager": "pnpm@12.16.1",
+	"packageManager": "pnpm@12.26.0",
 	"scripts": {
 		"playground:rpc": "node tools/playground.mjs",
 		"generate": "generate:clients",

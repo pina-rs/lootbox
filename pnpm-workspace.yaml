@@ -39,3 +39,5 @@ pmOnFail: ignore
 auditConfig:
   ignoreGhsas:
     - GHSA-fc5q-39xc-vjpf
+minimumReleaseAgeExclude:
+  - codama-renderers-dart@0.5.8

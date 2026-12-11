@@ -37,8 +37,8 @@ importers:
         specifier: ^1.11.0
         version: 1.11.0
       codama-renderers-dart:
-        specifier: 0.5.6
-        version: 0.5.6
+        specifier: 0.5.8
+        version: 0.5.8
     devDependencies:
       '@solana/surfpool':
         specifier: 1.6.0
@@ -3212,8 +3212,8 @@ packages:
     resolution: {integrity: sha512-rNjApaLzuwaOTjCiT8lSDdGN1APCiqkChLMJxJPWLunPAt5fy8xgU9/jNOchV84wfIxrA0lRQB7oCT8jrn/wrQ==}
     engines: {node: '>=6.0'}
 
-  codama-renderers-dart@0.5.6:
-    resolution: {integrity: sha512-KRdJHzA8FtW3fRaJu/5RE4Wq+d83+4TNhUbINS9JgqYO3U9C57KROknjrRb228w+ePALpnezJ2c1agD3KLLtVQ==}
+  codama-renderers-dart@0.5.8:
+    resolution: {integrity: sha512-GwwTvnSqAtshfoYKOIc52SmF4STGqIsVHjc4GC78imtIa++LkK4QY52ZLCqo1um3DoJU+6VNt9AdgrykxYQbBQ==}
     engines: {node: '>=18'}
 
   codama@1.11.0:
@@ -7482,12 +7482,12 @@ snapshots:
 
   chrome-trace-event@1.0.4: {}
 
-  codama-renderers-dart@0.5.6:
+  codama-renderers-dart@0.5.8:
     dependencies:
-      '@codama/errors': 1.10.2
-      '@codama/nodes': 1.10.2
+      '@codama/errors': 1.11.0
+      '@codama/nodes': 1.11.0
       '@codama/renderers-core': 1.4.0
-      '@codama/visitors-core': 1.10.2
+      '@codama/visitors-core': 1.11.0
 
   codama@1.11.0:
     dependencies:

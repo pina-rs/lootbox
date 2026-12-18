@@ -123,7 +123,8 @@ export async function fetchAllMaybeBoxCurveState(
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<BoxCurveState>[]> {
   const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
-  return maybeAccounts.map((maybeAccount) => decodeBoxCurveState(maybeAccount));
+  const decoder = getBoxCurveStateDecoder();
+	return maybeAccounts.map((maybeAccount) => decodeAccount(maybeAccount, decoder));
 }
 
 export async function fetchBoxCurveStateFromSeeds(

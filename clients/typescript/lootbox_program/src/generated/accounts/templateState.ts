@@ -329,7 +329,8 @@ export async function fetchAllMaybeTemplateState(
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<TemplateState>[]> {
   const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
-  return maybeAccounts.map((maybeAccount) => decodeTemplateState(maybeAccount));
+  const decoder = getTemplateStateDecoder();
+	return maybeAccounts.map((maybeAccount) => decodeAccount(maybeAccount, decoder));
 }
 
 export async function fetchTemplateStateFromSeeds(

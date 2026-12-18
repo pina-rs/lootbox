@@ -215,7 +215,8 @@ export async function fetchAllMaybeTemplateOpeningState(
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<TemplateOpeningState>[]> {
   const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
-  return maybeAccounts.map((maybeAccount) => decodeTemplateOpeningState(maybeAccount));
+  const decoder = getTemplateOpeningStateDecoder();
+	return maybeAccounts.map((maybeAccount) => decodeAccount(maybeAccount, decoder));
 }
 
 export async function fetchTemplateOpeningStateFromSeeds(

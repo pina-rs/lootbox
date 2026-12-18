@@ -139,7 +139,8 @@ export async function fetchAllMaybeResultReceiptState(
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<ResultReceiptState>[]> {
   const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
-  return maybeAccounts.map((maybeAccount) => decodeResultReceiptState(maybeAccount));
+  const decoder = getResultReceiptStateDecoder();
+	return maybeAccounts.map((maybeAccount) => decodeAccount(maybeAccount, decoder));
 }
 
 export async function fetchResultReceiptStateFromSeeds(

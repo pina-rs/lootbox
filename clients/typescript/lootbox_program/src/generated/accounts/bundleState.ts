@@ -213,7 +213,8 @@ export async function fetchAllMaybeBundleState(
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<BundleState>[]> {
   const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
-  return maybeAccounts.map((maybeAccount) => decodeBundleState(maybeAccount));
+  const decoder = getBundleStateDecoder();
+	return maybeAccounts.map((maybeAccount) => decodeAccount(maybeAccount, decoder));
 }
 
 export async function fetchBundleStateFromSeeds(

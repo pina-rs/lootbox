@@ -149,7 +149,8 @@ export async function fetchAllMaybeExclusiveAttachmentState(
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<ExclusiveAttachmentState>[]> {
   const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
-  return maybeAccounts.map((maybeAccount) => decodeExclusiveAttachmentState(maybeAccount));
+  const decoder = getExclusiveAttachmentStateDecoder();
+	return maybeAccounts.map((maybeAccount) => decodeAccount(maybeAccount, decoder));
 }
 
 export async function fetchExclusiveAttachmentStateFromSeeds(

@@ -179,7 +179,8 @@ export async function fetchAllMaybePrizePoolState(
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<PrizePoolState>[]> {
   const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
-  return maybeAccounts.map((maybeAccount) => decodePrizePoolState(maybeAccount));
+  const decoder = getPrizePoolStateDecoder();
+	return maybeAccounts.map((maybeAccount) => decodeAccount(maybeAccount, decoder));
 }
 
 export async function fetchPrizePoolStateFromSeeds(

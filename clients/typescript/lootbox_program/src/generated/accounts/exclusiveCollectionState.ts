@@ -223,7 +223,8 @@ export async function fetchAllMaybeExclusiveCollectionState(
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<ExclusiveCollectionState>[]> {
   const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
-  return maybeAccounts.map((maybeAccount) => decodeExclusiveCollectionState(maybeAccount));
+  const decoder = getExclusiveCollectionStateDecoder();
+	return maybeAccounts.map((maybeAccount) => decodeAccount(maybeAccount, decoder));
 }
 
 export async function fetchExclusiveCollectionStateFromSeeds(

@@ -1,0 +1,177 @@
+{
+	"schema_version": "0.12",
+	"kind": "monochange.releaseRecord",
+	"created_at": "2026-12-18T06:16:15Z",
+	"command": "release",
+	"version": "0.1.0",
+	"versions": {
+		"lootbox": "0.1.0"
+	},
+	"release_targets": [
+		{
+			"id": "lootbox",
+			"kind": "group",
+			"version": "0.1.0",
+			"version_format": "namespaced",
+			"tag": false,
+			"release": false,
+			"tag_name": "lootbox/v0.1.0",
+			"rendered_title": "lootbox v0.1.0 (2026-12-18)",
+			"rendered_changelog_title": "lootbox [0.1.0](https://github.com/pina-rs/lootbox/releases/tag/lootbox/v0.1.0) (2026-12-18)",
+			"members": [
+				"switchboard_randomness_cpi",
+				"lootbox_program",
+				"lootbox_sdk",
+				"lootbox_cli",
+				"lootbox_program_client_typescript",
+				"lootbox_sdk_typescript",
+				"lootbox_program_client_dart",
+				"lootbox_sdk_dart"
+			]
+		}
+	],
+	"released_packages": [
+		"@pina-rs/lootbox",
+		"@pina-rs/lootbox-program-client",
+		"lootbox",
+		"lootbox_cli",
+		"lootbox_program",
+		"lootbox_program_client",
+		"lootbox_sdk",
+		"switchboard_randomness_cpi"
+	],
+	"changed_files": [
+		"Cargo.lock",
+		"Cargo.toml",
+		"clients/dart/pubspec.yaml",
+		"clients/typescript/lootbox_program/package.json",
+		"crates/lootbox-cli/Cargo.toml",
+		"crates/switchboard_randomness_cpi/Cargo.toml",
+		"pnpm-lock.yaml",
+		"programs/lootbox_program/Cargo.toml",
+		"programs/lootbox_program/tests/surfpool/Cargo.toml",
+		"sdks/dart/pubspec.lock",
+		"sdks/dart/pubspec.yaml",
+		"sdks/rust/Cargo.toml",
+		"sdks/typescript/package.json"
+	],
+	"package_publications": [],
+	"updated_changelogs": [],
+	"deleted_changesets": [
+		".changeset/pina-0.26.1.md"
+	],
+	"changesets": [
+		{
+			"path": ".changeset/pina-0.26.1.md",
+			"summary": "Update Pina to 0.26.1 and remove unused TypeScript codecs",
+			"details": "Use Pina 0.26.1 for the program, local CLI, Surfpool tests and mock programs. The Rust workspaces now resolve Pina ABI 0.21.2.\n\nThe generated TypeScript client no longer exports unused helpers such as `getPinaPodBoundedStringEncoder` and `getPinaPodBoundedStringDecoder` from `pinaPodCodecs.ts`. Use `getBoxCurveStateDecoder()` to decode box curve accounts. For standalone strings, use a codec that preserves the original UTF-8 byte limit and rejects strings that do not round-trip through UTF-8, including strings with lone surrogates. Account layouts and instruction formats are unchanged.",
+			"targets": [
+				{
+					"id": "lootbox",
+					"kind": "group",
+					"bump": "major",
+					"origin": "direct-change",
+					"evidence_refs": [],
+					"change_type": "major"
+				}
+			],
+			"context": {
+				"provider": "github",
+				"host": "github.com",
+				"capabilities": {
+					"commit_web_urls": true,
+					"actor_profiles": true,
+					"review_request_lookup": true,
+					"related_issues": true,
+					"issue_comments": true
+				},
+				"introduced": {
+					"actor": {
+						"provider": "github",
+						"host": "github.com",
+						"id": null,
+						"login": "ifiokjr",
+						"display_name": "ifiokjr",
+						"url": "https://github.com/ifiokjr",
+						"source": "review_request_author"
+					},
+					"commit": {
+						"provider": "github",
+						"host": "github.com",
+						"sha": "c514671ec65d70c99d1ade7155cf8b9ffdb2ba73",
+						"short_sha": "c514671",
+						"url": "https://github.com/pina-rs/lootbox/commit/c514671ec65d70c99d1ade7155cf8b9ffdb2ba73",
+						"authored_at": "2026-12-18T06:12:40Z",
+						"committed_at": "2026-12-18T06:12:40Z",
+						"author_name": "Ifiok Jr.",
+						"author_email": "1160934+ifiokjr@users.noreply.github.com"
+					},
+					"review_request": {
+						"provider": "github",
+						"host": "github.com",
+						"kind": "pull_request",
+						"id": "#101",
+						"title": "chore(deps): update Pina to 0.26.1",
+						"url": "https://github.com/pina-rs/lootbox/pull/101",
+						"author": {
+							"provider": "github",
+							"host": "github.com",
+							"id": null,
+							"login": "ifiokjr",
+							"display_name": "ifiokjr",
+							"url": "https://github.com/ifiokjr",
+							"source": "review_request_author"
+						}
+					}
+				},
+				"last_updated": {
+					"actor": {
+						"provider": "github",
+						"host": "github.com",
+						"id": null,
+						"login": "ifiokjr",
+						"display_name": "ifiokjr",
+						"url": "https://github.com/ifiokjr",
+						"source": "review_request_author"
+					},
+					"commit": {
+						"provider": "github",
+						"host": "github.com",
+						"sha": "c514671ec65d70c99d1ade7155cf8b9ffdb2ba73",
+						"short_sha": "c514671",
+						"url": "https://github.com/pina-rs/lootbox/commit/c514671ec65d70c99d1ade7155cf8b9ffdb2ba73",
+						"authored_at": "2026-12-18T06:12:40Z",
+						"committed_at": "2026-12-18T06:12:40Z",
+						"author_name": "Ifiok Jr.",
+						"author_email": "1160934+ifiokjr@users.noreply.github.com"
+					},
+					"review_request": {
+						"provider": "github",
+						"host": "github.com",
+						"kind": "pull_request",
+						"id": "#101",
+						"title": "chore(deps): update Pina to 0.26.1",
+						"url": "https://github.com/pina-rs/lootbox/pull/101",
+						"author": {
+							"provider": "github",
+							"host": "github.com",
+							"id": null,
+							"login": "ifiokjr",
+							"display_name": "ifiokjr",
+							"url": "https://github.com/ifiokjr",
+							"source": "review_request_author"
+						}
+					}
+				},
+				"related_issues": []
+			}
+		}
+	],
+	"changelogs": [],
+	"provider": {
+		"kind": "github",
+		"owner": "pina-rs",
+		"repo": "lootbox",
+		"host": null
+	}
+}

@@ -10386,7 +10386,7 @@ dependencies = [
 
 [[package]]
 name = "switchboard_randomness_cpi"
-version = "0.0.4"
+version = "0.1.0"
 dependencies = [
  "pinocchio",
  "solana-address 2.8.0",

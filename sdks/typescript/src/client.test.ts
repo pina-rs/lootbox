@@ -1010,6 +1010,9 @@ type CoreAsset = Extract<PrizeAsset, { kind: "core" }>;
 const CORE_ASSET = address("7RmhTYBS7Uv9PSNmJGX6tM8BjSn7HVbGdVgV6EtCNKLm");
 const CORE_COLLECTION = address("SysvarS1otHashes111111111111111111111111111");
 const CORE_TAG = 5;
+const SECOND_CORE_ASSET = address(
+	"SysvarRent111111111111111111111111111111111",
+);
 
 const unsupportedCoreAssets: readonly (readonly [string, CoreAsset])[] = [
 	["a collection", {
@@ -1024,10 +1027,19 @@ const unsupportedCoreAssets: readonly (readonly [string, CoreAsset])[] = [
 	}],
 ];
 
-/** One Core prize served from in-memory accounts, recording every RPC use. */
+/** A Core-only bundle served from in-memory accounts, recording every RPC use. */
 async function coreClient(
-	stored: Readonly<{ bundleStatus: number; fundedAssets: number }>,
+	stored: Readonly<{
+		bundleStatus: number;
+		fundedAssets: number;
+		assetCount?: 1 | 2;
+		claimedMask?: number;
+		reclaimedMask?: number;
+		openingStatus?: number;
+		bundleClosed?: boolean;
+	}>,
 ) {
+	const assetCount = stored.assetCount ?? 1;
 	const payer = await generateKeyPairSigner();
 	const reads: Address[] = [];
 	const transport = sendRpc();
@@ -1079,9 +1091,18 @@ async function coreClient(
 	);
 	const [bundle] = await client.bundleAddress(template, 0);
 	const mints = new Uint8Array(128);
-	mints.set(getAddressEncoder().encode(CORE_ASSET));
 	const amounts = new Uint8Array(32);
-	new DataView(amounts.buffer).setBigUint64(0, 1n, true);
+	const kinds = new Uint8Array(4);
+
+	for (
+		const [index, asset] of [CORE_ASSET, SECOND_CORE_ASSET]
+			.slice(0, assetCount).entries()
+	) {
+		mints.set(getAddressEncoder().encode(asset), index * 32);
+		new DataView(amounts.buffer).setBigUint64(index * 8, 1n, true);
+		kinds[index] = CORE_TAG;
+	}
+
 	const openingData = (status: number) =>
 		Uint8Array.from(
 			getTemplateOpeningStateEncoder().encode({
@@ -1102,7 +1123,7 @@ async function coreClient(
 				selectedPoolItem: 0,
 				selectedPoolAsset: 0,
 				hasPoolAssignment: false,
-				claimedMask: 0,
+				claimedMask: stored.claimedMask ?? 0,
 				bump: 254,
 			}),
 		);
@@ -1153,19 +1174,21 @@ async function coreClient(
 				commitments: new Uint8Array(128),
 				amounts,
 				claimed: new Uint8Array(32),
-				kinds: new Uint8Array([CORE_TAG, 0, 0, 0]),
+				kinds,
 				decimals: new Uint8Array(4),
 				activatedRevision: 0n,
 				index: 0,
-				assetCount: 1,
+				assetCount,
 				fundedAssets: stored.fundedAssets,
-				reclaimedMask: 0,
+				reclaimedMask: stored.reclaimedMask ?? 0,
 				status: stored.bundleStatus,
 				bump: 254,
 			}),
 		),
 	);
-	accounts.set(openingAddress, openingData(2));
+	accounts.set(openingAddress, openingData(stored.openingStatus ?? 2));
+
+	if (stored.bundleClosed) accounts.delete(bundle);
 
 	const chainTemplate = await client.template(template);
 	reads.length = 0;
@@ -1276,31 +1299,110 @@ describe("LootboxClient Core assets", () => {
 			expect(sent).toEqual([]);
 		});
 
-		it("rejects a directly resolved claim before any RPC", async () => {
-			const { client, openingAddress, reads, sent } = await coreClient({
+		it("rejects a pending claim before sending any slot", async () => {
+			const { client, openingAddress, sent } = await coreClient({
+				bundleStatus: 1,
+				fundedAssets: 2,
+				assetCount: 2,
+			});
+
+			await expect(client.claim(openingAddress, {
+				assets: [plain, { ...unsupported, asset: SECOND_CORE_ASSET }],
+			})).rejects.toMatchObject({ code: "INVALID_ASSET" });
+			expect(sent).toEqual([]);
+		});
+
+		it("rejects a pending reclaim before sending any slot", async () => {
+			const { client, template, sent } = await coreClient({
+				bundleStatus: 0,
+				fundedAssets: 2,
+				assetCount: 2,
+			});
+
+			await expect(client.cancelFundingBundle(template, [
+				plain,
+				{ ...unsupported, asset: SECOND_CORE_ASSET },
+			])).rejects.toMatchObject({ code: "INVALID_ASSET" });
+			expect(sent).toEqual([]);
+		});
+
+		it("ignores stale data when the claim already completed", async () => {
+			const { client, openingAddress, sent } = await coreClient({
 				bundleStatus: 1,
 				fundedAssets: 1,
+				openingStatus: 3,
+				bundleClosed: true,
 			});
 
 			await expect(
 				client.claim(openingAddress, { assets: [unsupported] }),
-			).rejects.toMatchObject({ code: "INVALID_ASSET" });
-			expect(reads).toEqual([]);
+			).resolves.toBeUndefined();
 			expect(sent).toEqual([]);
 		});
 
-		it("rejects a directly resolved reclaim before any RPC", async () => {
-			const { client, template, reads, sent } = await coreClient({
-				bundleStatus: 0,
-				fundedAssets: 1,
+		it("ignores stale data for an already delivered slot", async () => {
+			const { client, openingAddress, sent } = await coreClient({
+				bundleStatus: 1,
+				fundedAssets: 2,
+				assetCount: 2,
+				claimedMask: 0b01,
 			});
 
-			// The bad entry sits after a good one, so no earlier slot may send.
+			await client.claim(openingAddress, {
+				assets: [unsupported, { ...plain, asset: SECOND_CORE_ASSET }],
+			});
+
+			expect(
+				sentAccounts(sent, CLAIM_CORE_ASSET_PRIZE_DISCRIMINATOR)[5],
+			).toBe(SECOND_CORE_ASSET);
+		});
+
+		it("ignores stale data when the staged bundle is gone", async () => {
+			const { client, template, sent } = await coreClient({
+				bundleStatus: 0,
+				fundedAssets: 1,
+				bundleClosed: true,
+			});
+
 			await expect(
-				client.cancelFundingBundle(template, [plain, unsupported]),
-			).rejects.toMatchObject({ code: "INVALID_ASSET" });
-			expect(reads).toEqual([]);
+				client.cancelFundingBundle(template, [unsupported]),
+			).resolves.toMatchObject({ address: template.address });
 			expect(sent).toEqual([]);
+		});
+
+		it("ignores stale data for an already reclaimed slot", async () => {
+			const { client, template, sent } = await coreClient({
+				bundleStatus: 0,
+				fundedAssets: 2,
+				assetCount: 2,
+				reclaimedMask: 0b01,
+			});
+
+			await client.cancelFundingBundle(template, [
+				unsupported,
+				{ ...plain, asset: SECOND_CORE_ASSET },
+			]);
+
+			expect(
+				sentAccounts(sent, RECLAIM_CORE_ASSET_PRIZE_DISCRIMINATOR)[4],
+			).toBe(SECOND_CORE_ASSET);
+		});
+
+		it("ignores stale data for a slot that is not funded", async () => {
+			const { client, template, sent } = await coreClient({
+				bundleStatus: 0,
+				fundedAssets: 1,
+				assetCount: 2,
+			});
+
+			await client.cancelFundingBundle(template, [
+				plain,
+				{ ...unsupported, asset: SECOND_CORE_ASSET },
+			]);
+
+			expect(
+				sentAccounts(sent, RECLAIM_CORE_ASSET_PRIZE_DISCRIMINATOR)[4],
+			).toBe(CORE_ASSET);
 		});
 	});
 });

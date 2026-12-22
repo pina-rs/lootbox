@@ -513,9 +513,22 @@ function accountMeta(
 	return Object.freeze({ address, role });
 }
 
-/** Caller-resolved assets never pass through `createTemplatePlan`. */
-function assertSupportedResolvedAssets(assets: readonly PrizeAsset[]): void {
-	if (assets.some(isUnsupportedCoreAsset)) {
+/** Caller-resolved assets never pass through `createTemplatePlan`. Only the
+ * Core slots still awaiting a transfer are checked, so an idempotent retry may
+ * carry stale data for settled ones.
+ */
+function assertSupportedPendingAssets(
+	pending: ReturnType<typeof bundleAssets>,
+	resolved: readonly PrizeAsset[],
+): void {
+	if (
+		pending.some(({ index, kind }) => {
+			const asset = resolved[index];
+
+			return kind === "core" && asset !== undefined &&
+				isUnsupportedCoreAsset(asset);
+		})
+	) {
 		throw new TemplatePlanError(
 			"INVALID_ASSET",
 			UNSUPPORTED_CORE_ASSET_MESSAGE,
@@ -2531,7 +2544,6 @@ export class LootboxClient {
 		resolvedAssets: readonly PrizeAsset[] = [],
 		options: TemplateFundingOptions = {},
 	): Promise<ChainTemplate> {
-		assertSupportedResolvedAssets(resolvedAssets);
 		const current = await this.template(template.address);
 		if (
 			current.data.authority !== this.payer.address ||
@@ -2556,6 +2568,15 @@ export class LootboxClient {
 		if (staged.data.status !== 0) {
 			throw new Error("this treasury has no staged bundle to cancel");
 		}
+
+		// Reject before the first irreversible recovery transaction.
+		assertSupportedPendingAssets(
+			bundleAssets(staged.data).filter(({ index }) =>
+				index < staged.data.fundedAssets &&
+				(staged.data.reclaimedMask & (1 << index)) === 0
+			),
+			resolvedAssets,
+		);
 
 		const partialAssetIndex = staged.data.fundedAssets;
 
@@ -3568,7 +3589,6 @@ export class LootboxClient {
 		resolution: PrizeClaimResolution = {},
 	) {
 		const resolvedAssets = resolution.assets ?? [];
-		assertSupportedResolvedAssets(resolvedAssets);
 		let opening = await generated.fetchTemplateOpeningState(
 			this.rpc,
 			openingAddress,
@@ -3588,6 +3608,13 @@ export class LootboxClient {
 		const data = await generated.fetchBundleState(this.rpc, bundle, {
 			commitment,
 		});
+
+		assertSupportedPendingAssets(
+			bundleAssets(data.data).filter(({ index }) =>
+				(opening.data.claimedMask & (1 << index)) === 0
+			),
+			resolvedAssets,
+		);
 
 		for (let attempt = 0; attempt < data.data.assetCount; attempt++) {
 			if (opening.data.status === 3) return;

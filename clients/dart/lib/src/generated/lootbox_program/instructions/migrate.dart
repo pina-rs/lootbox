@@ -13,19 +13,20 @@ const migrateDiscriminator = 255;
 
 Uint8List getMigrateDiscriminatorBytes() => Uint8List.fromList(const [255]);
 
-/// Creates the self-describing, chunkable framework `Migrate` instruction: it
-/// runs the program's on-demand account migrations on their own, so the payer
-/// authorizes exactly the migration cost and the business instruction that
-/// follows sees current data. The intended flow around any instruction that
-/// failed with a migration version mismatch is catch -> migrate -> retry.
+/// Creates the framework `Migrate` instruction, which only validates. Lootbox
+/// never migrates data or moves lamports here, and it rejects stale accounts,
+/// so retrying after it cannot fix a migration version mismatch.
 ///
-/// Pass any combination or count of migratable account addresses in [accounts]
-/// in any order; the program dispatches each account by discriminator under one
-/// shared lamport budget. Pass [maxSteps] (`1..=255`) to advance accounts in
-/// bounded chunks across multiple transactions. The [payer] funds rent deficits
-/// and must sign; omit it when no migration needs funding. [systemProgram]
-/// defaults to the system program, the only account the program accepts in slot
-/// 1.
+/// Accounts are `[payer, systemProgram, ...accounts]`. Slot 0 is always the
+/// payer and slot 1 the system program; only the [accounts] tail may be in any
+/// order. Each tail entry must be a writable, program-owned Lootbox state
+/// account at the current schema version, listed once. Stale and unknown
+/// accounts are rejected.
+///
+/// No rent moves, so omit [payer] to send the program-address placeholder. A
+/// supplied payer must be a writable signer. [systemProgram] defaults to the
+/// system program, the only address accepted in slot 1. [maxSteps]
+/// (`1..=255`) is accepted but applies no steps.
 Instruction getMigrateInstruction({
   Address? programAddress,
   Address? payer,

@@ -16,8 +16,8 @@ pub fn get_migrate_discriminator_bytes() -> Vec<u8> {
 	vec![255]
 }
 
-/// Accounts and optional step cap for the self-describing, chunkable
-/// reserved `Migrate` instruction.
+/// Accounts and optional step cap for the reserved `Migrate` instruction,
+/// which only validates Lootbox state accounts that are already current.
 #[derive(Clone, Debug)]
 pub struct Migrate {
 	pub payer: Option<solana_pubkey::Pubkey>,
@@ -36,13 +36,18 @@ impl Migrate {
 		}
 	}
 
-	/// Composes the self-describing, chunkable reserved `Migrate` instruction.
+	/// Composes the reserved `Migrate` instruction, which only validates.
 	///
-	/// Pass any mix and count of stale program accounts in `self.accounts`
-	/// (in any order). An omitted `payer` becomes the program-address
-	/// placeholder (valid when no account grows). `system_program` defaults
-	/// to the system program. Set `max_steps` to cap how many adjacent
-	/// versions each account advances in this transaction.
+	/// Accounts are `[payer, system_program, ...accounts]`. Slot 0 is always
+	/// the payer and slot 1 the system program; only the `self.accounts` tail
+	/// may be in any order. Each tail entry must be a writable, program-owned
+	/// Lootbox state account at the current schema version, listed once. Stale
+	/// and unknown accounts are rejected.
+	///
+	/// No data changes and no rent moves, so leave `payer` as `None` to send
+	/// the program-address placeholder. A supplied payer must sign.
+	/// `system_program` defaults to the system program, the only address
+	/// accepted in slot 1. `max_steps` is accepted but applies no steps.
 	pub fn instruction(&self) -> solana_instruction::Instruction {
 		self.instruction_with_remaining_accounts(&[])
 	}

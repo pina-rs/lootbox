@@ -83,6 +83,230 @@ export function normalizeTypeScriptEventVersionReads(source) {
 	);
 }
 
+/** Pina documents its reserved `Migrate` instruction as a chunked migration
+ * executor. Lootbox only wires up validation (`process_migrate`): stale
+ * accounts are rejected, `max_steps` applies nothing and no rent moves. Each
+ * entry pairs a renderer comment block with its Lootbox wording; `{name}`
+ * stands for a generated identifier.
+ */
+const MIGRATION_DOC_REWRITES = [
+	// Rust `Migrate` struct and builder.
+	[
+		[
+			"/// Accounts and optional step cap for the self-describing, chunkable",
+			"/// reserved `Migrate` instruction.",
+		],
+		[
+			"/// Accounts and optional step cap for the reserved `Migrate` instruction,",
+			"/// which only validates Lootbox state accounts that are already current.",
+		],
+	],
+	[
+		[
+			"/// Composes the self-describing, chunkable reserved `Migrate` instruction.",
+			"///",
+			"/// Pass any mix and count of stale program accounts in `self.accounts`",
+			"/// (in any order). An omitted `payer` becomes the program-address",
+			"/// placeholder (valid when no account grows). `system_program` defaults",
+			"/// to the system program. Set `max_steps` to cap how many adjacent",
+			"/// versions each account advances in this transaction.",
+		],
+		[
+			"/// Composes the reserved `Migrate` instruction, which only validates.",
+			"///",
+			"/// Accounts are `[payer, system_program, ...accounts]`. Slot 0 is always",
+			"/// the payer and slot 1 the system program; only the `self.accounts` tail",
+			"/// may be in any order. Each tail entry must be a writable, program-owned",
+			"/// Lootbox state account at the current schema version, listed once. Stale",
+			"/// and unknown accounts are rejected.",
+			"///",
+			"/// No data changes and no rent moves, so leave `payer` as `None` to send",
+			"/// the program-address placeholder. A supplied payer must sign.",
+			"/// `system_program` defaults to the system program, the only address",
+			"/// accepted in slot 1. `max_steps` is accepted but applies no steps.",
+		],
+	],
+	// TypeScript `Migrate` module and builder.
+	[
+		[
+			"* The framework-owned `Migrate` instruction: it runs the program's on-demand",
+			"* account migrations on their own, so the payer authorizes exactly the",
+			"* migration cost and the business instruction that follows sees current",
+			"* data. The intended flow around any instruction that failed with a",
+			"* migration version mismatch is catch -> migrate -> retry.",
+		],
+		[
+			"* The framework-owned `Migrate` instruction. Lootbox only validates state",
+			"* accounts that are already current: it never migrates data or moves",
+			"* lamports, and it rejects stale accounts, so retrying after it cannot fix a",
+			"* migration version mismatch.",
+		],
+	],
+	[
+		[
+			"* Composes the self-describing, chunkable reserved `Migrate` instruction.",
+			"*",
+			"* Pass any combination or count of migratable account addresses in `accounts`",
+			"* in any order; the program dispatches each account by discriminator under one",
+			"* shared lamport budget. Pass `maxSteps` (`1..=255`) to advance accounts in",
+			"* bounded chunks across multiple transactions. The `payer` funds rent deficits",
+			"* and must be a writable signer; omit it when no migration needs funding.",
+			"* `systemProgram` defaults to the system program, the only account the program",
+			"* accepts in slot 1.",
+		],
+		[
+			"* Composes the reserved `Migrate` instruction, which only validates.",
+			"*",
+			"* Accounts are `[payer, systemProgram, ...accounts]`. Slot 0 is always the",
+			"* payer and slot 1 the system program; only the `accounts` tail may be in any",
+			"* order. Each tail entry must be a writable, program-owned Lootbox state",
+			"* account at the current schema version, listed once. Stale and unknown",
+			"* accounts are rejected.",
+			"*",
+			"* No data changes and no rent moves, so omit `payer` to send the",
+			"* program-address placeholder. A supplied payer must be a writable signer.",
+			"* `systemProgram` defaults to the system program, the only address accepted",
+			"* in slot 1. `maxSteps` (`1..=255`) is accepted but applies no steps.",
+		],
+	],
+	// Dart `Migrate` builder.
+	[
+		[
+			"/// Creates the self-describing, chunkable framework `Migrate` instruction: it",
+			"/// runs the program's on-demand account migrations on their own, so the payer",
+			"/// authorizes exactly the migration cost and the business instruction that",
+			"/// follows sees current data. The intended flow around any instruction that",
+			"/// failed with a migration version mismatch is catch -> migrate -> retry.",
+			"///",
+			"/// Pass any combination or count of migratable account addresses in [accounts]",
+			"/// in any order; the program dispatches each account by discriminator under one",
+			"/// shared lamport budget. Pass [maxSteps] (`1..=255`) to advance accounts in",
+			"/// bounded chunks across multiple transactions. The [payer] funds rent deficits",
+			"/// and must sign; omit it when no migration needs funding. [systemProgram]",
+			"/// defaults to the system program, the only account the program accepts in slot",
+			"/// 1.",
+		],
+		[
+			"/// Creates the framework `Migrate` instruction, which only validates. Lootbox",
+			"/// never migrates data or moves lamports here, and it rejects stale accounts,",
+			"/// so retrying after it cannot fix a migration version mismatch.",
+			"///",
+			"/// Accounts are `[payer, systemProgram, ...accounts]`. Slot 0 is always the",
+			"/// payer and slot 1 the system program; only the [accounts] tail may be in any",
+			"/// order. Each tail entry must be a writable, program-owned Lootbox state",
+			"/// account at the current schema version, listed once. Stale and unknown",
+			"/// accounts are rejected.",
+			"///",
+			"/// No rent moves, so omit [payer] to send the program-address placeholder. A",
+			"/// supplied payer must be a writable signer. [systemProgram] defaults to the",
+			"/// system program, the only address accepted in slot 1. [maxSteps]",
+			"/// (`1..=255`) is accepted but applies no steps.",
+		],
+	],
+	// Account staleness helpers.
+	[
+		[
+			"/// The envelope names this account but the stored version predates this client: migrate the account on-chain, then retry.",
+		],
+		[
+			"/// The envelope names this account but the stored version predates this client. Lootbox's `Migrate` instruction rejects it and cannot upgrade it.",
+		],
+	],
+	[
+		[
+			"* this client's schema. Those are exactly the accounts",
+			"* {@link getMigrateInstruction} can bring current; every other mismatch is",
+			"* reported by the decoder when the account is decoded.",
+			"*",
+			"* ```ts",
+			"* const account = await fetchEncodedAccount(rpc, address);",
+			"* if (account.exists && {name}(account.data)) {",
+			"* \t// Migrate first, then retry the instruction that failed.",
+			"* \tawait send(getMigrateInstruction({ accounts: [address], payer }));",
+			"* }",
+			"* ```",
+		],
+		[
+			"* this client's schema. Lootbox cannot upgrade such an account:",
+			"* {@link getMigrateInstruction} only validates current accounts and rejects",
+			"* stale ones. Every other mismatch is reported by the decoder when the",
+			"* account is decoded.",
+		],
+	],
+	[
+		[
+			"/// than this client's schema — exactly the accounts [getMigrateInstruction]",
+			"/// can bring current. Decoding reports every other mismatch.",
+		],
+		[
+			"/// than this client's schema. Lootbox cannot upgrade such an account:",
+			"/// [getMigrateInstruction] only validates current accounts and rejects stale",
+			"/// ones. Decoding reports every other mismatch.",
+		],
+	],
+];
+
+/** Comment lines that still promise a migration Lootbox cannot perform. */
+const STALE_MIGRATION_DOC =
+	/^[ \t]*(?:\/\/|\/?\*).*(?:chunk|rent deficit|migration cost|migrate -> retry|migrate first|migrate the account|bring current).*$/im;
+
+function commentBlockPattern(lines) {
+	const body = lines.map((line) =>
+		line.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(
+			"\\{name\\}",
+			"\\w+",
+		)
+	).join("[ \\t]*\\n\\1");
+
+	return new RegExp(`^([ \\t]*)${body}[ \\t]*$`, "gm");
+}
+
+/** Rewrite generated migration guidance to match what Lootbox does. Only
+ * comments change. Unrecognized wording fails generation, so a renderer
+ * upgrade cannot silently restore the misleading text.
+ */
+export function normalizeMigrationDocs(source) {
+	let normalized = source;
+
+	for (const [stale, accurate] of MIGRATION_DOC_REWRITES) {
+		normalized = normalized.replace(
+			commentBlockPattern(stale),
+			(_match, indent) => accurate.map((line) => indent + line).join("\n"),
+		);
+	}
+
+	normalized = normalized.replace(
+		/^([ \t]*\/\/\/.*tells stale envelopes )\(migrate the account\)/gm,
+		"$1(`Migrate` cannot upgrade them)",
+	);
+	const unrecognized = normalized.match(STALE_MIGRATION_DOC)?.[0];
+
+	if (unrecognized) {
+		throw new Error(
+			`Unrecognized migration documentation: ${unrecognized.trim()}`,
+		);
+	}
+
+	return normalized;
+}
+
+function normalizeMigrationDocsDirectory(directory) {
+	for (const entry of readdirSync(directory, { withFileTypes: true })) {
+		const path = join(directory, entry.name);
+
+		if (entry.isDirectory()) {
+			normalizeMigrationDocsDirectory(path);
+			continue;
+		}
+
+		if (!/\.(?:dart|rs|ts)$/.test(entry.name)) continue;
+		const source = readFileSync(path, "utf8");
+		const normalized = normalizeMigrationDocs(source);
+
+		if (normalized !== source) writeFileSync(path, normalized);
+	}
+}
+
 function normalizeDirectory(directory) {
 	for (const entry of readdirSync(directory, { withFileTypes: true })) {
 		const path = join(directory, entry.name);
@@ -328,6 +552,15 @@ if (
 		resolve(root, "clients/typescript/lootbox_program/src/index.ts"),
 		'export * from "./proofAccounts.js";',
 	);
+	for (
+		const generated of [
+			"clients/dart/lib/src/generated",
+			"clients/rust/lootbox_program/src/generated",
+			"clients/typescript/lootbox_program/src/generated",
+		]
+	) {
+		normalizeMigrationDocsDirectory(resolve(root, generated));
+	}
 	// Keep the generated client on the ergonomic SDK's Kit range, which follows
 	// the token instruction builders. Codama's default package versions lag it.
 	const manifestPath = resolve(

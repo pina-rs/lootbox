@@ -354,11 +354,14 @@ impl<'a> ProcessAccountInfos<'a> for RequestTemplateOpenAccounts<'a> {
 			&state.box_mint,
 			state.locked_at.get() != 0,
 		)?;
-		let box_account = self.box_account.as_associated_token_account(
-			&box_authority_address,
-			self.box_mint.address(),
-			&token_2022::ID,
-		)?;
+		let box_account = self
+			.box_account
+			.as_associated_token_account(
+				&box_authority_address,
+				self.box_mint.address(),
+				&token_2022::ID,
+			)?
+			.allow_any_extensions();
 
 		if box_account.amount() == 0 {
 			return Err(ProgramError::InsufficientFunds);
@@ -375,9 +378,6 @@ impl<'a> ProcessAccountInfos<'a> for RequestTemplateOpenAccounts<'a> {
 		if canonical_bump != args.bump {
 			return Err(ProgramError::InvalidSeeds);
 		}
-
-		self.opening
-			.assert_seeds_with_bump(&opening_seeds_with_bump.as_slices(), &ID)?;
 
 		assert_reward_escrow(self.reward_escrow, &randomness_address)?;
 		assert_commit_oracle(self.oracle, self.oracle_program.address())?;

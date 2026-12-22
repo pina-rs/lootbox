@@ -177,7 +177,7 @@ export const RESULT_RECEIPT_STATE_MIGRATION_VERSION = 0;
  * const account = await fetchEncodedAccount(rpc, address);
  * if (account.exists && resultReceiptStateNeedsMigration(account.data)) {
  * 	// Migrate first, then retry the instruction that failed.
- * 	await send(getMigrateInstruction({ resultReceiptState: address, payer }));
+ * 	await send(getMigrateInstruction({ accounts: [address], payer }));
  * }
  * ```
  */

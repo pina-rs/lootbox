@@ -187,7 +187,7 @@ export const EXCLUSIVE_ATTACHMENT_STATE_MIGRATION_VERSION = 0;
  * const account = await fetchEncodedAccount(rpc, address);
  * if (account.exists && exclusiveAttachmentStateNeedsMigration(account.data)) {
  * 	// Migrate first, then retry the instruction that failed.
- * 	await send(getMigrateInstruction({ exclusiveAttachmentState: address, payer }));
+ * 	await send(getMigrateInstruction({ accounts: [address], payer }));
  * }
  * ```
  */

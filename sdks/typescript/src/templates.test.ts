@@ -1,4 +1,9 @@
-import { type Address, address, getAddressDecoder } from "@solana/kit";
+import {
+	AccountRole,
+	type Address,
+	address,
+	getAddressDecoder,
+} from "@solana/kit";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
@@ -137,6 +142,30 @@ describe("finite template plans", () => {
 				}],
 			})
 		).toThrow("uncollected Core");
+		expect(() =>
+			createTemplatePlan({
+				name: "Core plugins",
+				bundles: [{
+					label: "Core",
+					quantity: 1n,
+					assets: [{
+						kind: "core",
+						asset: nft,
+						pluginAccounts: [{ address: nft, role: AccountRole.READONLY }],
+					}],
+				}],
+			})
+		).toThrow("without plugins");
+		expect(() =>
+			createTemplatePlan({
+				name: "Plain Core",
+				bundles: [{
+					label: "Core",
+					quantity: 1n,
+					assets: [{ kind: "core", asset: nft, pluginAccounts: [] }],
+				}],
+			})
+		).not.toThrow();
 	});
 
 	it("counts quote collateral while allowing a multi-copy badge authority", () => {

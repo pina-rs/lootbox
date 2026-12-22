@@ -318,8 +318,7 @@ fn as_curve(account: &AccountView, template: &Address) -> Result<BoxCurveStateZc
 		return Err(lootbox_error(LootboxError::InvalidBoxCurve));
 	}
 
-	let seeds = BoxCurveState::seeds(template).with_bump(curve.bump);
-	account.assert_seeds_with_bump(&seeds.as_slices(), &ID)?;
+	BoxCurveState::assert_seeds(account, template, &ID)?;
 
 	Ok(curve)
 }
@@ -345,7 +344,9 @@ fn assert_curve_box_account(
 
 /// Requires a Token-2022 account for the curve's box mint.
 fn assert_box_account(account: &AccountView, mint: &Address) -> ProgramResult {
-	let token_account = account.as_token_account_for_program(&token_2022::ID)?;
+	let token_account = account
+		.as_token_account_for_program(&token_2022::ID)?
+		.allow_any_extensions();
 
 	if token_account.mint() != mint {
 		return Err(lootbox_error(LootboxError::InvalidMint));
@@ -615,6 +616,7 @@ impl<'a> ProcessAccountInfos<'a> for CloseBoxCurveAccounts<'a> {
 		let leftover = self
 			.curve_box_account
 			.as_token_account_for_program(&token_2022::ID)?
+			.allow_any_extensions()
 			.amount();
 		let seeds = BoxCurveState::seeds(&template_address).with_bump(curve.bump);
 		let signer = seeds.to_signer();

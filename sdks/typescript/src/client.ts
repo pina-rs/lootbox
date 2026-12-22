@@ -37,6 +37,10 @@ import {
 	type TransactionSigner,
 } from "@solana/kit";
 import { lootboxComputeUnitLimit } from "./budget.js";
+import {
+	isUnsupportedCoreAsset,
+	UNSUPPORTED_CORE_ASSET_MESSAGE,
+} from "./coreAsset.js";
 import { type BoxCurvePlan } from "./curve.js";
 import {
 	encodeExclusiveLayer,
@@ -65,6 +69,7 @@ import {
 	requiredServiceBudget,
 	templateInventory,
 	type TemplatePlan,
+	TemplatePlanError,
 } from "./templates.js";
 
 export const CLASSIC_TOKEN_PROGRAM = address(
@@ -508,14 +513,24 @@ function accountMeta(
 	return Object.freeze({ address, role });
 }
 
-function replaceGeneratedTail(
+/** Caller-resolved assets never pass through `createTemplatePlan`. */
+function assertSupportedResolvedAssets(assets: readonly PrizeAsset[]): void {
+	if (assets.some(isUnsupportedCoreAsset)) {
+		throw new TemplatePlanError(
+			"INVALID_ASSET",
+			UNSUPPORTED_CORE_ASSET_MESSAGE,
+		);
+	}
+}
+
+/** Generated instructions carry only fixed accounts; append the variable tail. */
+function appendRemainingAccounts(
 	instruction: Instruction,
-	replacements: readonly AccountMeta[],
+	remaining: readonly AccountMeta[],
 ): Instruction {
-	const accounts = instruction.accounts ?? [];
 	return Object.freeze({
 		...instruction,
-		accounts: Object.freeze([...accounts.slice(0, -1), ...replacements]),
+		accounts: Object.freeze([...instruction.accounts ?? [], ...remaining]),
 	});
 }
 
@@ -1777,7 +1792,6 @@ export class LootboxClient {
 				bubblegumProgram: BUBBLEGUM_PROGRAM,
 				logWrapper: NOOP_PROGRAM,
 				compressionProgram: ACCOUNT_COMPRESSION_PROGRAM,
-				proofAccounts: BUBBLEGUM_PROGRAM,
 				root: proof.root,
 				dataHash: proof.dataHash,
 				creatorHash: proof.creatorHash,
@@ -1785,7 +1799,7 @@ export class LootboxClient {
 				index: proof.leafIndex,
 			});
 			signature = await this.send([
-				replaceGeneratedTail(
+				appendRemainingAccounts(
 					deposit,
 					proof.proof.map((node) => accountMeta(node)),
 				),
@@ -1923,20 +1937,16 @@ export class LootboxClient {
 		}
 
 		if (asset.kind === "core") {
-			const funding = generated.getFundCoreAssetPrizeInstruction({
+			return this.send([generated.getFundCoreAssetPrizeInstruction({
 				authority: this.payer,
 				template,
 				bundle,
 				asset: asset.asset,
-				collection: asset.collection ?? CORE_PROGRAM,
+				collection: CORE_PROGRAM,
 				coreProgram: CORE_PROGRAM,
 				systemProgram: SYSTEM_PROGRAM,
 				logWrapper: NOOP_PROGRAM,
-				pluginAccounts: CORE_PROGRAM,
-			});
-			return this.send([
-				replaceGeneratedTail(funding, asset.pluginAccounts ?? []),
-			], `Escrow Core asset · bundle ${bundleNumber}`);
+			})], `Escrow Core asset · bundle ${bundleNumber}`);
 		}
 
 		let compressed = asset;
@@ -1972,7 +1982,6 @@ export class LootboxClient {
 			logWrapper: NOOP_PROGRAM,
 			compressionProgram: ACCOUNT_COMPRESSION_PROGRAM,
 			systemProgram: SYSTEM_PROGRAM,
-			proofAccounts: BUBBLEGUM_PROGRAM,
 			root: compressed.proof.root,
 			dataHash: compressed.proof.dataHash,
 			creatorHash: compressed.proof.creatorHash,
@@ -1981,7 +1990,7 @@ export class LootboxClient {
 		});
 
 		return this.send([
-			replaceGeneratedTail(
+			appendRemainingAccounts(
 				funding,
 				compressed.proof.proof.map((proof) => accountMeta(proof)),
 			),
@@ -2522,6 +2531,7 @@ export class LootboxClient {
 		resolvedAssets: readonly PrizeAsset[] = [],
 		options: TemplateFundingOptions = {},
 	): Promise<ChainTemplate> {
+		assertSupportedResolvedAssets(resolvedAssets);
 		const current = await this.template(template.address);
 		if (
 			current.data.authority !== this.payer.address ||
@@ -2701,20 +2711,15 @@ export class LootboxClient {
 				}
 
 				if (asset.kind === "core" && resolved.kind === "core") {
-					const reclaim = generated.getReclaimCoreAssetPrizeInstruction({
+					instructions = [generated.getReclaimCoreAssetPrizeInstruction({
 						authority: this.payer,
 						...input,
 						asset: resolved.asset,
-						collection: resolved.collection ?? CORE_PROGRAM,
+						collection: CORE_PROGRAM,
 						coreProgram: CORE_PROGRAM,
 						systemProgram: SYSTEM_PROGRAM,
 						logWrapper: NOOP_PROGRAM,
-						pluginAccounts: CORE_PROGRAM,
-					});
-					instructions = [replaceGeneratedTail(
-						reclaim,
-						resolved.pluginAccounts ?? [],
-					)];
+					})];
 				} else if (
 					asset.kind === "compressedNft" &&
 					resolved.kind === "compressedNft"
@@ -2729,14 +2734,13 @@ export class LootboxClient {
 						logWrapper: NOOP_PROGRAM,
 						compressionProgram: ACCOUNT_COMPRESSION_PROGRAM,
 						systemProgram: SYSTEM_PROGRAM,
-						proofAccounts: BUBBLEGUM_PROGRAM,
 						root: resolved.proof.root,
 						dataHash: resolved.proof.dataHash,
 						creatorHash: resolved.proof.creatorHash,
 						nonce: resolved.proof.nonce,
 						index: resolved.proof.leafIndex,
 					});
-					instructions = [replaceGeneratedTail(
+					instructions = [appendRemainingAccounts(
 						reclaim,
 						resolved.proof.proof.map((proof) => accountMeta(proof)),
 					)];
@@ -2913,7 +2917,6 @@ export class LootboxClient {
 				bubblegumProgram: BUBBLEGUM_PROGRAM,
 				logWrapper: NOOP_PROGRAM,
 				compressionProgram: ACCOUNT_COMPRESSION_PROGRAM,
-				proofAccounts: BUBBLEGUM_PROGRAM,
 				poolIndex,
 				root: proof.root,
 				dataHash: proof.dataHash,
@@ -2922,7 +2925,7 @@ export class LootboxClient {
 				index: proof.leafIndex,
 				metadata: current.metadata,
 			});
-			await this.send([replaceGeneratedTail(
+			await this.send([appendRemainingAccounts(
 				reclaim,
 				proof.proof.map((node) => accountMeta(node)),
 			)], `Reclaim PrizePool item ${poolIndex + 1}`);
@@ -3565,6 +3568,7 @@ export class LootboxClient {
 		resolution: PrizeClaimResolution = {},
 	) {
 		const resolvedAssets = resolution.assets ?? [];
+		assertSupportedResolvedAssets(resolvedAssets);
 		let opening = await generated.fetchTemplateOpeningState(
 			this.rpc,
 			openingAddress,
@@ -3683,7 +3687,6 @@ export class LootboxClient {
 						bubblegumProgram: BUBBLEGUM_PROGRAM,
 						logWrapper: NOOP_PROGRAM,
 						compressionProgram: ACCOUNT_COMPRESSION_PROGRAM,
-						proofAccounts: BUBBLEGUM_PROGRAM,
 						root: proof.root,
 						dataHash: proof.dataHash,
 						creatorHash: proof.creatorHash,
@@ -3691,7 +3694,7 @@ export class LootboxClient {
 						index: proof.leafIndex,
 						metadata: resolved.metadata,
 					});
-					instructions = [replaceGeneratedTail(
+					instructions = [appendRemainingAccounts(
 						claim,
 						proof.proof.map((node) => accountMeta(node)),
 					)];
@@ -3746,21 +3749,15 @@ export class LootboxClient {
 					}
 
 					if (asset.kind === "core" && resolved.kind === "core") {
-						const claim = generated.getClaimCoreAssetPrizeInstruction({
+						instructions = [generated.getClaimCoreAssetPrizeInstruction({
 							payer: this.payer,
 							...input,
 							asset: resolved.asset,
-							collection: resolved.collection ?? CORE_PROGRAM,
+							collection: CORE_PROGRAM,
 							coreProgram: CORE_PROGRAM,
 							systemProgram: SYSTEM_PROGRAM,
 							logWrapper: NOOP_PROGRAM,
-							pluginAccounts: CORE_PROGRAM,
-						});
-
-						instructions = [replaceGeneratedTail(
-							claim,
-							resolved.pluginAccounts ?? [],
-						)];
+						})];
 					} else if (
 						asset.kind === "compressedNft" &&
 						resolved.kind === "compressedNft"
@@ -3774,14 +3771,13 @@ export class LootboxClient {
 							logWrapper: NOOP_PROGRAM,
 							compressionProgram: ACCOUNT_COMPRESSION_PROGRAM,
 							systemProgram: SYSTEM_PROGRAM,
-							proofAccounts: BUBBLEGUM_PROGRAM,
 							root: resolved.proof.root,
 							dataHash: resolved.proof.dataHash,
 							creatorHash: resolved.proof.creatorHash,
 							nonce: resolved.proof.nonce,
 							index: resolved.proof.leafIndex,
 						});
-						instructions = [replaceGeneratedTail(
+						instructions = [appendRemainingAccounts(
 							claim,
 							resolved.proof.proof.map((proof) => accountMeta(proof)),
 						)];

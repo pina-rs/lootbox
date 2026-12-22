@@ -166,7 +166,7 @@ The implementation enforces these invariants:
 
 The TypeScript SDK exposes resumable create, prepare, deposit, seal, allocation, permissionless claim, and recovery flows. The caller supplies a proof resolver because every tree write can change the root. The SDK refreshes again between prepare and deposit, refetches pool state after each confirmed transfer, validates canonical asset derivation, and verifies existing item PDAs before resuming. If another relayer wins a claim race, it refetches the opening and continues from the advanced claim mask instead of reporting a false failure.
 
-Generated Rust, TypeScript, and Dart clients export `with_bubblegum_proof_accounts` / `withBubblegumProofAccounts` helpers. These replace the generator's single remaining-account placeholder with zero through 16 readonly proof nodes. The TypeScript funding options also accept a fresh proof resolver for standalone compressed-NFT prizes.
+Generated Rust, TypeScript, and Dart clients export `with_bubblegum_proof_accounts` / `withBubblegumProofAccounts` helpers. Generated instructions carry only their fixed accounts; these append zero through 16 readonly proof nodes. The TypeScript funding options also accept a fresh proof resolver for standalone compressed-NFT prizes.
 
 The Rust, TypeScript, and Dart planners enforce the 4,096-item limit, exact quantity, one tree, immutable metadata signals, distinct asset IDs across pooled and standalone prizes, and one PrizePool per bundle. The web creator flow adds a selected-item manifest, delegation and mutability gates, a transaction estimate, proof refresh, and per-transfer transaction progress.
 

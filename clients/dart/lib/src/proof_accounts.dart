@@ -4,8 +4,9 @@ import 'package:solana_kit_instructions/solana_kit_instructions.dart';
 /// Largest proof tail accepted by the on-chain Bubblegum adapter.
 const int maxBubblegumProofAccounts = 16;
 
-/// Replaces the scalar placeholder emitted for a Pina `remaining` account with
-/// the real Bubblegum proof. Empty proofs are valid for full-canopy trees.
+/// Appends the Bubblegum proof as readonly remaining accounts. Generated
+/// instructions carry only their fixed accounts. Empty proofs are valid for
+/// full-canopy trees.
 Instruction withBubblegumProofAccounts(
   Instruction instruction,
   Iterable<Address> proofAccounts,
@@ -19,14 +20,10 @@ Instruction withBubblegumProofAccounts(
       'proofAccounts',
     );
   }
-  final accounts = instruction.accounts;
-  if (accounts == null || accounts.isEmpty) {
-    throw StateError('instruction has no generated proof placeholder');
-  }
   return Instruction(
     programAddress: instruction.programAddress,
     accounts: <AccountMeta>[
-      ...accounts.take(accounts.length - 1),
+      ...?instruction.accounts,
       for (final address in proof)
         AccountMeta(address: address, role: AccountRole.readonly),
     ],

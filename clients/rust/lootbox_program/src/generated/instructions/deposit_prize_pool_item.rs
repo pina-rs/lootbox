@@ -45,15 +45,10 @@ pub struct DepositPrizePoolItem {
 	pub compression_program: solana_pubkey::Pubkey,
 	/// System program, passed to Bubblegum.
 	pub system_program: solana_pubkey::Pubkey,
-	/// Merkle proof nodes in leaf-to-root order.
-	///
-	/// Passed as zero through 16 readonly remaining accounts; the tree's canopy
-	/// supplies the rest of the path.
-	pub proof_accounts: solana_pubkey::Pubkey,
 }
 
 impl DepositPrizePoolItem {
-	pub fn new(authority: solana_pubkey::Pubkey, template: solana_pubkey::Pubkey, bundle: solana_pubkey::Pubkey, prize_pool: solana_pubkey::Pubkey, prize_pool_item: solana_pubkey::Pubkey, tree_config: solana_pubkey::Pubkey, merkle_tree: solana_pubkey::Pubkey, bubblegum_program: solana_pubkey::Pubkey, log_wrapper: solana_pubkey::Pubkey, compression_program: solana_pubkey::Pubkey, proof_accounts: solana_pubkey::Pubkey) -> Self {
+	pub fn new(authority: solana_pubkey::Pubkey, template: solana_pubkey::Pubkey, bundle: solana_pubkey::Pubkey, prize_pool: solana_pubkey::Pubkey, prize_pool_item: solana_pubkey::Pubkey, tree_config: solana_pubkey::Pubkey, merkle_tree: solana_pubkey::Pubkey, bubblegum_program: solana_pubkey::Pubkey, log_wrapper: solana_pubkey::Pubkey, compression_program: solana_pubkey::Pubkey) -> Self {
 		Self {
 			authority,
 			template,
@@ -66,7 +61,6 @@ impl DepositPrizePoolItem {
 			log_wrapper,
 			compression_program,
 			system_program: solana_pubkey::pubkey!("11111111111111111111111111111111"),
-			proof_accounts,
 		}
 	}
 
@@ -80,7 +74,7 @@ impl DepositPrizePoolItem {
 		data: DepositPrizePoolItemInstructionData,
 		remaining_accounts: &[solana_instruction::AccountMeta],
 	) -> solana_instruction::Instruction {
-		let mut accounts = Vec::with_capacity(12 + remaining_accounts.len());
+		let mut accounts = Vec::with_capacity(11 + remaining_accounts.len());
 		accounts.push(solana_instruction::AccountMeta::new(self.authority, true));
 		accounts.push(solana_instruction::AccountMeta::new_readonly(self.template, false));
 		accounts.push(solana_instruction::AccountMeta::new_readonly(self.bundle, false));
@@ -92,7 +86,6 @@ impl DepositPrizePoolItem {
 		accounts.push(solana_instruction::AccountMeta::new_readonly(self.log_wrapper, false));
 		accounts.push(solana_instruction::AccountMeta::new_readonly(self.compression_program, false));
 		accounts.push(solana_instruction::AccountMeta::new_readonly(self.system_program, false));
-		accounts.push(solana_instruction::AccountMeta::new_readonly(self.proof_accounts, false));
 		accounts.extend_from_slice(remaining_accounts);
 		solana_instruction::Instruction {
 			program_id: crate::LOOTBOX_PROGRAM_ID,

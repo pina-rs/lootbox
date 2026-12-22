@@ -83,12 +83,6 @@ pub struct ClaimCompressedNftPrize<'account> {
 	/// Required privileges: read-only.
 	pub system_program: &'account AccountView,
 
-	/// CPI account `proofAccounts`.
-	/// Merkle proof nodes in leaf-to-root order, at most 16; deeper trees need
-	/// canopy.
-	/// Required privileges: read-only.
-	pub proof_accounts: &'account AccountView,
-
 	/// Instruction arguments encoded and sent as CPI data for `claim_compressed_nft_prize`.
 	pub ix: ClaimCompressedNftPrizeIx,
 }
@@ -159,7 +153,7 @@ impl<'account> ClaimCompressedNftPrize<'account> {
 		program: &ProgramAccount<'_>,
 		signers: &[Signer<'_, '_>],
 	) -> ProgramResult {
-		let accounts: [CpiHandle<'_>; 11] = [
+		let accounts: [CpiHandle<'_>; 10] = [
 			CpiHandle::readonly(self.template),
 			CpiHandle::writable(self.opening)?,
 			CpiHandle::writable(self.bundle)?,
@@ -170,7 +164,6 @@ impl<'account> ClaimCompressedNftPrize<'account> {
 			CpiHandle::readonly(self.log_wrapper),
 			CpiHandle::readonly(self.compression_program),
 			CpiHandle::readonly(self.system_program),
-			CpiHandle::readonly(self.proof_accounts),
 		];
 		let data = self.ix.to_bytes()?;
 		let context = CpiContext::new(*program, accounts);

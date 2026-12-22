@@ -73,7 +73,7 @@ in
     cargo-llvm-cov
     curl
     # Agave 4.3+ moved cargo-build-sbf out of the release tarball in this
-    # package set. Pina 0.26 still drives it, and the 4.2 line keeps the
+    # package set. Pina still drives it, and the 4.2 line keeps the
     # platform-tools v1.54 / Rust 1.89 toolchain the deployed artifact and
     # compute-unit baseline were built with.
     custom.agave-4_2

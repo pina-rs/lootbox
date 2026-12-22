@@ -146,7 +146,6 @@ Instruction getFundCompressedNftPrizeInstruction({
   required Address logWrapper,
   required Address compressionProgram,
   required Address systemProgram,
-  required Address proofAccounts,
   required Uint8List root,
   required Uint8List dataHash,
   required Uint8List creatorHash,
@@ -173,7 +172,6 @@ Instruction getFundCompressedNftPrizeInstruction({
       AccountMeta(address: logWrapper, role: AccountRole.readonly),
       AccountMeta(address: compressionProgram, role: AccountRole.readonly),
       AccountMeta(address: systemProgram, role: AccountRole.readonly),
-      AccountMeta(address: proofAccounts, role: AccountRole.readonly),
     ],
     data: getFundCompressedNftPrizeInstructionDataEncoder().encode(
       instructionData,

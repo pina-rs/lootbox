@@ -175,7 +175,6 @@ Instruction getClaimStrandedPrizePoolItemInstruction({
   required Address logWrapper,
   required Address compressionProgram,
   required Address systemProgram,
-  required Address proofAccounts,
   required int assetIndex,
   required Uint8List root,
   required Uint8List dataHash,
@@ -210,7 +209,6 @@ Instruction getClaimStrandedPrizePoolItemInstruction({
       AccountMeta(address: logWrapper, role: AccountRole.readonly),
       AccountMeta(address: compressionProgram, role: AccountRole.readonly),
       AccountMeta(address: systemProgram, role: AccountRole.readonly),
-      AccountMeta(address: proofAccounts, role: AccountRole.readonly),
     ],
     data: getClaimStrandedPrizePoolItemInstructionDataEncoder().encode(
       instructionData,

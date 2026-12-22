@@ -76,12 +76,15 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
 
       - name: Build base program
+        # Run from the base worktree so devenv resolves the base's locked
+        # toolchain. The head's Pina CLI need not be able to build the base.
+        working-directory: ../lootbox-performance-base
         run: |
           export HOME="${HOME:-/home/runner}"
           CARGO_TARGET_DIR="$PWD/../base-target" RUST_LOG=error \
-            pina build --project ../lootbox-performance-base/programs/lootbox_program
-          mkdir -p target/perf/binaries
-          cp ../base-target/deploy/lootbox_program.so target/perf/binaries/base.so
+            pina build --project programs/lootbox_program
+          mkdir -p "${{ github.workspace }}/target/perf/binaries"
+          cp ../base-target/deploy/lootbox_program.so "${{ github.workspace }}/target/perf/binaries/base.so"
         shell: devenv shell -c -- bash -e {0}
 
       - name: Build head program

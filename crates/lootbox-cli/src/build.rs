@@ -31,9 +31,9 @@ fn remaining_metas(writable: &[Pubkey], readonly: &[Pubkey]) -> Vec<AccountMeta>
 		.collect()
 }
 
-/// Replaces Codama's single remaining-account placeholder with the complete
-/// Bubblegum proof. An empty slice is valid for a full-canopy tree.
-fn replace_proof_tail(
+/// Appends the complete Bubblegum proof after the fixed accounts. An empty
+/// slice is valid for a full-canopy tree.
+fn append_proof(
 	mut instruction: Instruction,
 	proof_accounts: &[Pubkey],
 ) -> Result<Instruction, CliError> {
@@ -43,13 +43,17 @@ fn replace_proof_tail(
 		});
 	}
 
-	instruction.accounts.pop();
+	append_readonly(&mut instruction, proof_accounts);
+	Ok(instruction)
+}
+
+/// Appends a readonly remaining-account tail.
+fn append_readonly(instruction: &mut Instruction, accounts: &[Pubkey]) {
 	instruction.accounts.extend(
-		proof_accounts
+		accounts
 			.iter()
 			.map(|account| AccountMeta::new_readonly(*account, false)),
 	);
-	Ok(instruction)
 }
 
 fn canonical_result_receipt(
@@ -880,9 +884,6 @@ pub struct FundCoreAssetPrizeArgs {
 	/// Log wrapper program.
 	#[arg(long)]
 	pub log_wrapper: Pubkey,
-	/// Plugin accounts supplied by the caller.
-	#[arg(long)]
-	pub plugin_accounts: Pubkey,
 }
 
 impl InstructionBuilder for FundCoreAssetPrizeArgs {
@@ -895,7 +896,6 @@ impl InstructionBuilder for FundCoreAssetPrizeArgs {
 			self.collection,
 			self.core_program,
 			self.log_wrapper,
-			self.plugin_accounts,
 		);
 		accounts.system_program = self.system_program;
 		let data = generated::FundCoreAssetPrizeInstructionData::new(|_wire| {})?;
@@ -934,9 +934,9 @@ pub struct FundCompressedNftPrizeArgs {
 	/// System program.
 	#[arg(long)]
 	pub system_program: Pubkey,
-	/// Proof accounts supplied by the caller.
-	#[arg(long)]
-	pub proof_accounts: Pubkey,
+	/// Merkle proof node in leaf-to-root order; repeat for up to 16 nodes.
+	#[arg(long = "proof-account")]
+	pub proof_accounts: Vec<Pubkey>,
 	/// Compressed asset root (hex).
 	#[arg(long)]
 	pub root: String,
@@ -966,7 +966,6 @@ impl InstructionBuilder for FundCompressedNftPrizeArgs {
 			self.log_wrapper,
 			self.compression_program,
 			self.system_program,
-			self.proof_accounts,
 		);
 		let root = hex_arg::<32>(&self.root, "root")?;
 		let data_hash = hex_arg::<32>(&self.data_hash, "data_hash")?;
@@ -981,7 +980,7 @@ impl InstructionBuilder for FundCompressedNftPrizeArgs {
 			wire.index = index.into();
 		})?;
 
-		Ok(accounts.instruction(data))
+		append_proof(accounts.instruction(data), &self.proof_accounts)
 	}
 }
 
@@ -1101,9 +1100,6 @@ pub struct ClaimCoreAssetPrizeArgs {
 	/// Log wrapper program.
 	#[arg(long)]
 	pub log_wrapper: Pubkey,
-	/// Plugin accounts supplied by the caller.
-	#[arg(long)]
-	pub plugin_accounts: Pubkey,
 	/// Index of the winning prize within the bundle.
 	#[arg(long)]
 	pub asset_index: u8,
@@ -1121,7 +1117,6 @@ impl InstructionBuilder for ClaimCoreAssetPrizeArgs {
 			self.collection,
 			self.core_program,
 			self.log_wrapper,
-			self.plugin_accounts,
 		);
 		accounts.system_program = self.system_program;
 		let asset_index = self.asset_index;
@@ -1166,9 +1161,9 @@ pub struct ClaimCompressedNftPrizeArgs {
 	/// System program.
 	#[arg(long)]
 	pub system_program: Pubkey,
-	/// Proof accounts supplied by the caller.
-	#[arg(long)]
-	pub proof_accounts: Pubkey,
+	/// Merkle proof node in leaf-to-root order; repeat for up to 16 nodes.
+	#[arg(long = "proof-account")]
+	pub proof_accounts: Vec<Pubkey>,
 	/// Index of the winning prize within the bundle.
 	#[arg(long)]
 	pub asset_index: u8,
@@ -1202,7 +1197,6 @@ impl InstructionBuilder for ClaimCompressedNftPrizeArgs {
 			self.log_wrapper,
 			self.compression_program,
 			self.system_program,
-			self.proof_accounts,
 		);
 		let asset_index = self.asset_index;
 		let root = hex_arg::<32>(&self.root, "root")?;
@@ -1219,7 +1213,7 @@ impl InstructionBuilder for ClaimCompressedNftPrizeArgs {
 			wire.index = index.into();
 		})?;
 
-		Ok(accounts.instruction(data))
+		append_proof(accounts.instruction(data), &self.proof_accounts)
 	}
 }
 
@@ -1340,9 +1334,6 @@ pub struct ReclaimCoreAssetPrizeArgs {
 	/// Log wrapper program.
 	#[arg(long)]
 	pub log_wrapper: Pubkey,
-	/// Plugin accounts supplied by the caller.
-	#[arg(long)]
-	pub plugin_accounts: Pubkey,
 	/// Index of the exhausted prize within the bundle.
 	#[arg(long)]
 	pub asset_index: u8,
@@ -1359,7 +1350,6 @@ impl InstructionBuilder for ReclaimCoreAssetPrizeArgs {
 			self.collection,
 			self.core_program,
 			self.log_wrapper,
-			self.plugin_accounts,
 		);
 		accounts.system_program = self.system_program;
 		let asset_index = self.asset_index;
@@ -1404,9 +1394,9 @@ pub struct ReclaimCompressedNftPrizeArgs {
 	/// System program.
 	#[arg(long)]
 	pub system_program: Pubkey,
-	/// Proof accounts supplied by the caller.
-	#[arg(long)]
-	pub proof_accounts: Pubkey,
+	/// Merkle proof node in leaf-to-root order; repeat for up to 16 nodes.
+	#[arg(long = "proof-account")]
+	pub proof_accounts: Vec<Pubkey>,
 	/// Index of the exhausted prize within the bundle.
 	#[arg(long)]
 	pub asset_index: u8,
@@ -1440,7 +1430,6 @@ impl InstructionBuilder for ReclaimCompressedNftPrizeArgs {
 			self.log_wrapper,
 			self.compression_program,
 			self.system_program,
-			self.proof_accounts,
 		);
 		let asset_index = self.asset_index;
 		let root = hex_arg::<32>(&self.root, "root")?;
@@ -1457,7 +1446,7 @@ impl InstructionBuilder for ReclaimCompressedNftPrizeArgs {
 			wire.index = index.into();
 		})?;
 
-		Ok(accounts.instruction(data))
+		append_proof(accounts.instruction(data), &self.proof_accounts)
 	}
 }
 
@@ -1637,7 +1626,6 @@ impl InstructionBuilder for DepositPrizePoolItemArgs {
 			self.bubblegum_program,
 			self.log_wrapper,
 			self.compression_program,
-			Pubkey::default(),
 		);
 		let root = hex_arg::<32>(&self.root, "root")?;
 		let data_hash = hex_arg::<32>(&self.data_hash, "data_hash")?;
@@ -1649,7 +1637,7 @@ impl InstructionBuilder for DepositPrizePoolItemArgs {
 			wire.nonce = self.nonce.into();
 			wire.index = self.index.into();
 		})?;
-		replace_proof_tail(accounts.instruction(data), &self.proof_accounts)
+		append_proof(accounts.instruction(data), &self.proof_accounts)
 	}
 }
 
@@ -1842,7 +1830,6 @@ impl InstructionBuilder for ClaimPrizePoolItemArgs {
 			self.bubblegum_program,
 			self.log_wrapper,
 			self.compression_program,
-			Pubkey::default(),
 		);
 		let root = hex_arg::<32>(&self.root, "root")?;
 		let data_hash = hex_arg::<32>(&self.data_hash, "data_hash")?;
@@ -1859,7 +1846,7 @@ impl InstructionBuilder for ClaimPrizePoolItemArgs {
 				.try_set(metadata.as_slice())
 				.expect("metadata length was validated before encoding");
 		})?;
-		replace_proof_tail(accounts.instruction(data), &self.proof_accounts)
+		append_proof(accounts.instruction(data), &self.proof_accounts)
 	}
 }
 
@@ -1943,7 +1930,6 @@ impl InstructionBuilder for ClaimStrandedPrizePoolItemArgs {
 			self.bubblegum_program,
 			self.log_wrapper,
 			self.compression_program,
-			Pubkey::default(),
 		);
 		let root = hex_arg::<32>(&self.root, "root")?;
 		let data_hash = hex_arg::<32>(&self.data_hash, "data_hash")?;
@@ -1960,7 +1946,7 @@ impl InstructionBuilder for ClaimStrandedPrizePoolItemArgs {
 				.try_set(metadata.as_slice())
 				.expect("metadata length was validated before encoding");
 		})?;
-		replace_proof_tail(accounts.instruction(data), &self.proof_accounts)
+		append_proof(accounts.instruction(data), &self.proof_accounts)
 	}
 }
 
@@ -2040,7 +2026,6 @@ impl InstructionBuilder for ReclaimPrizePoolItemArgs {
 			self.bubblegum_program,
 			self.log_wrapper,
 			self.compression_program,
-			Pubkey::default(),
 		);
 		let root = hex_arg::<32>(&self.root, "root")?;
 		let data_hash = hex_arg::<32>(&self.data_hash, "data_hash")?;
@@ -2057,7 +2042,7 @@ impl InstructionBuilder for ReclaimPrizePoolItemArgs {
 				.try_set(metadata.as_slice())
 				.expect("metadata length was validated before encoding");
 		})?;
-		replace_proof_tail(accounts.instruction(data), &self.proof_accounts)
+		append_proof(accounts.instruction(data), &self.proof_accounts)
 	}
 }
 

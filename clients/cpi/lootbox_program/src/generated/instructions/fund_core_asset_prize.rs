@@ -73,12 +73,6 @@ pub struct FundCoreAssetPrize<'account> {
 	/// Required privileges: read-only.
 	pub log_wrapper: &'account AccountView,
 
-	/// CPI account `pluginAccounts`.
-	/// Core plugin and external-adapter accounts, forwarded with their client
-	/// flags. Must be empty: any account here fails with `InvalidPrize`.
-	/// Required privileges: read-only.
-	pub plugin_accounts: &'account AccountView,
-
 	/// Instruction arguments encoded and sent as CPI data for `fund_core_asset_prize`.
 	pub ix: FundCoreAssetPrizeIx,
 }
@@ -115,7 +109,7 @@ impl<'account> FundCoreAssetPrize<'account> {
 		program: &ProgramAccount<'_>,
 		signers: &[Signer<'_, '_>],
 	) -> ProgramResult {
-		let accounts: [CpiHandle<'_>; 9] = [
+		let accounts: [CpiHandle<'_>; 8] = [
 			CpiHandle::writable_signer(self.authority)?,
 			CpiHandle::readonly(self.template),
 			CpiHandle::writable(self.bundle)?,
@@ -124,7 +118,6 @@ impl<'account> FundCoreAssetPrize<'account> {
 			CpiHandle::readonly(self.core_program),
 			CpiHandle::readonly(self.system_program),
 			CpiHandle::readonly(self.log_wrapper),
-			CpiHandle::readonly(self.plugin_accounts),
 		];
 		let data = self.ix.to_bytes()?;
 		let context = CpiContext::new(*program, accounts);

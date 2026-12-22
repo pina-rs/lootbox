@@ -114,7 +114,6 @@ Instruction getClaimCoreAssetPrizeInstruction({
   required Address coreProgram,
   required Address systemProgram,
   required Address logWrapper,
-  required Address pluginAccounts,
   required int assetIndex,
 }) {
   final instructionData = ClaimCoreAssetPrizeInstructionData(
@@ -134,7 +133,6 @@ Instruction getClaimCoreAssetPrizeInstruction({
       AccountMeta(address: coreProgram, role: AccountRole.readonly),
       AccountMeta(address: systemProgram, role: AccountRole.readonly),
       AccountMeta(address: logWrapper, role: AccountRole.readonly),
-      AccountMeta(address: pluginAccounts, role: AccountRole.readonly),
     ],
     data: getClaimCoreAssetPrizeInstructionDataEncoder().encode(
       instructionData,

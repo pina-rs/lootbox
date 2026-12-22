@@ -8,8 +8,9 @@ use solana_pubkey::Pubkey;
 /// Largest proof tail accepted by the on-chain Bubblegum adapter.
 pub const MAX_BUBBLEGUM_PROOF_ACCOUNTS: usize = 16;
 
-/// Replaces the scalar placeholder emitted for a Pina `remaining` account with
-/// the real Bubblegum proof. Empty proofs are valid for full-canopy trees.
+/// Appends the Bubblegum proof as readonly remaining accounts. Generated
+/// instructions carry only their fixed accounts. Empty proofs are valid for
+/// full-canopy trees.
 pub fn with_bubblegum_proof_accounts(
 	mut instruction: Instruction,
 	proof_accounts: &[Pubkey],
@@ -17,10 +18,6 @@ pub fn with_bubblegum_proof_accounts(
 	if proof_accounts.len() > MAX_BUBBLEGUM_PROOF_ACCOUNTS {
 		return Err(ProgramError::InvalidArgument);
 	}
-	instruction
-		.accounts
-		.pop()
-		.ok_or(ProgramError::NotEnoughAccountKeys)?;
 	instruction.accounts.extend(
 		proof_accounts
 			.iter()
@@ -34,45 +31,31 @@ mod tests {
 	use super::*;
 
 	#[test]
-	fn replaces_placeholder_with_zero_or_many_proof_nodes() {
+	fn appends_zero_or_many_proof_nodes() {
 		let program_id = Pubkey::new_unique();
-		let fixed = Pubkey::new_unique();
-		let placeholder = Pubkey::new_unique();
-		let base = Instruction::new_with_bytes(
-			program_id,
-			&[1],
-			vec![
-				AccountMeta::new(fixed, true),
-				AccountMeta::new_readonly(placeholder, false),
-			],
-		);
+		let fixed = AccountMeta::new(Pubkey::new_unique(), true);
+		let base = Instruction::new_with_bytes(program_id, &[1], vec![fixed.clone()]);
 		let empty = with_bubblegum_proof_accounts(base.clone(), &[]).expect("empty proof");
-		assert_eq!(empty.accounts, vec![AccountMeta::new(fixed, true)]);
+		assert_eq!(empty.accounts, vec![fixed.clone()]);
 
 		let proof = [Pubkey::new_unique(), Pubkey::new_unique()];
 		let expanded = with_bubblegum_proof_accounts(base, &proof).expect("proof");
-		assert_eq!(expanded.accounts.len(), 3);
-		assert_eq!(expanded.accounts[1].pubkey, proof[0]);
-		assert_eq!(expanded.accounts[2].pubkey, proof[1]);
+		assert_eq!(
+			expanded.accounts,
+			vec![
+				fixed,
+				AccountMeta::new_readonly(proof[0], false),
+				AccountMeta::new_readonly(proof[1], false),
+			],
+		);
 	}
 
 	#[test]
-	fn rejects_missing_placeholders_and_oversized_proofs() {
-		let program_id = Pubkey::new_unique();
-		let no_accounts = Instruction::new_with_bytes(program_id, &[1], vec![]);
-		assert_eq!(
-			with_bubblegum_proof_accounts(no_accounts, &[]),
-			Err(ProgramError::NotEnoughAccountKeys),
-		);
-
-		let placeholder = Instruction::new_with_bytes(
-			program_id,
-			&[1],
-			vec![AccountMeta::new_readonly(Pubkey::new_unique(), false)],
-		);
+	fn rejects_oversized_proofs() {
+		let base = Instruction::new_with_bytes(Pubkey::new_unique(), &[1], vec![]);
 		let oversized = [Pubkey::new_unique(); MAX_BUBBLEGUM_PROOF_ACCOUNTS + 1];
 		assert_eq!(
-			with_bubblegum_proof_accounts(placeholder, &oversized),
+			with_bubblegum_proof_accounts(base, &oversized),
 			Err(ProgramError::InvalidArgument),
 		);
 	}

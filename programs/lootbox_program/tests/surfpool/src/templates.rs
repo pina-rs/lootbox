@@ -2902,7 +2902,7 @@ fn issuer_delegate_spoof_cannot_receive_the_stock_admission_policy() {
 
 #[test]
 #[ignore = "run with `devenv shell -- test:surfpool`"]
-fn reserved_migrate_accepts_a_current_template_only_at_its_documented_slot() {
+fn reserved_migrate_accepts_current_state_in_any_slot() {
 	pina_test::run(async {
 		let mut program = Harness::start(Pubkey::new_from_array(ID.to_bytes()))
 			.await
@@ -2928,40 +2928,21 @@ fn reserved_migrate_accepts_a_current_template_only_at_its_documented_slot() {
 			)
 			.expect("create template");
 
-		// The documented Migrate layout is [payer, systemProgram, template,
-		// bundle, templateOpening, resultReceipt, prizePool, prizePoolItem,
-		// exclusiveCollection, exclusiveAttachment, boxCurve]. A current
-		// template at slot 2 validates as already current; every other state
-		// slot holds the program-address placeholder and is skipped.
-		let placeholders: std::vec::Vec<AccountMeta> = (0..8)
-			.map(|_| AccountMeta::new(program.program_id, false))
-			.collect();
-		program
-			.send(
-				&[255],
-				vec![
-					AccountMeta::new(payer, true),
-					AccountMeta::new_readonly(Pubkey::default(), false),
-					AccountMeta::new(template, false),
-				]
-				.into_iter()
-				.chain(placeholders)
-				.collect(),
-			)
-			.expect("a current template at its documented slot is already current");
+		// Migrate takes [payer, systemProgram, ...states], with the states in
+		// any order. A slot holding the program address is skipped.
+		let migrate = |states: &[Pubkey]| {
+			let mut accounts = vec![
+				AccountMeta::new(payer, true),
+				AccountMeta::new_readonly(Pubkey::default(), false),
+			];
+			accounts.extend(states.iter().map(|state| AccountMeta::new(*state, false)));
+			program.send(&[255], accounts)
+		};
+		migrate(&[template]).expect("a current template is already current");
+		migrate(&[program.program_id, template]).expect("placeholder slots are skipped");
 
-		// The same template anywhere else must fail closed, so the documented
-		// order cannot drift silently again.
-		let mut reordered = vec![
-			AccountMeta::new(payer, true),
-			AccountMeta::new_readonly(Pubkey::default(), false),
-			AccountMeta::new(program.program_id, false),
-			AccountMeta::new(template, false),
-		];
-		reordered.extend((0..7).map(|_| AccountMeta::new(program.program_id, false)));
-		program
-			.send(&[255], reordered)
-			.expect_err("a template outside its documented slot is not migratable");
+		// Anything that is not current program state still fails closed.
+		migrate(&[template, token_2022()]).expect_err("a foreign account is not migratable");
 		program.stop().expect("stop Surfpool");
 	});
 }

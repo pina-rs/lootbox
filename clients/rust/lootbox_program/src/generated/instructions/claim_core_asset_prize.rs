@@ -44,13 +44,10 @@ pub struct ClaimCoreAssetPrize {
 	pub system_program: solana_pubkey::Pubkey,
 	/// SPL Noop program, forwarded to Core as its log wrapper.
 	pub log_wrapper: solana_pubkey::Pubkey,
-	/// Core plugin and external-adapter accounts, forwarded with their client
-	/// flags. Must be empty: any account here fails with `InvalidPrize`.
-	pub plugin_accounts: solana_pubkey::Pubkey,
 }
 
 impl ClaimCoreAssetPrize {
-	pub fn new(payer: solana_pubkey::Pubkey, template: solana_pubkey::Pubkey, opening: solana_pubkey::Pubkey, bundle: solana_pubkey::Pubkey, recipient: solana_pubkey::Pubkey, asset: solana_pubkey::Pubkey, collection: solana_pubkey::Pubkey, core_program: solana_pubkey::Pubkey, log_wrapper: solana_pubkey::Pubkey, plugin_accounts: solana_pubkey::Pubkey) -> Self {
+	pub fn new(payer: solana_pubkey::Pubkey, template: solana_pubkey::Pubkey, opening: solana_pubkey::Pubkey, bundle: solana_pubkey::Pubkey, recipient: solana_pubkey::Pubkey, asset: solana_pubkey::Pubkey, collection: solana_pubkey::Pubkey, core_program: solana_pubkey::Pubkey, log_wrapper: solana_pubkey::Pubkey) -> Self {
 		Self {
 			payer,
 			template,
@@ -62,7 +59,6 @@ impl ClaimCoreAssetPrize {
 			core_program,
 			system_program: solana_pubkey::pubkey!("11111111111111111111111111111111"),
 			log_wrapper,
-			plugin_accounts,
 		}
 	}
 
@@ -76,7 +72,7 @@ impl ClaimCoreAssetPrize {
 		data: ClaimCoreAssetPrizeInstructionData,
 		remaining_accounts: &[solana_instruction::AccountMeta],
 	) -> solana_instruction::Instruction {
-		let mut accounts = Vec::with_capacity(11 + remaining_accounts.len());
+		let mut accounts = Vec::with_capacity(10 + remaining_accounts.len());
 		accounts.push(solana_instruction::AccountMeta::new(self.payer, true));
 		accounts.push(solana_instruction::AccountMeta::new_readonly(self.template, false));
 		accounts.push(solana_instruction::AccountMeta::new(self.opening, false));
@@ -87,7 +83,6 @@ impl ClaimCoreAssetPrize {
 		accounts.push(solana_instruction::AccountMeta::new_readonly(self.core_program, false));
 		accounts.push(solana_instruction::AccountMeta::new_readonly(self.system_program, false));
 		accounts.push(solana_instruction::AccountMeta::new_readonly(self.log_wrapper, false));
-		accounts.push(solana_instruction::AccountMeta::new_readonly(self.plugin_accounts, false));
 		accounts.extend_from_slice(remaining_accounts);
 		solana_instruction::Instruction {
 			program_id: crate::LOOTBOX_PROGRAM_ID,

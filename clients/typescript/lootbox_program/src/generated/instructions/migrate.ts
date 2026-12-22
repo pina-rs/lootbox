@@ -5,15 +5,15 @@
  *
  * @see https://github.com/codama-idl/codama
  *
- * The framework-owned `Migrate` instruction: it runs the program's on-demand
- * account migrations on their own, so the payer authorizes exactly the
- * migration cost and the business instruction that follows sees current
- * data. The intended flow around any instruction that failed with a
- * migration version mismatch is catch -> migrate -> retry.
+ * The framework-owned `Migrate` instruction. Lootbox only validates state
+ * accounts that are already current: it never migrates data or moves
+ * lamports, and it rejects stale accounts, so retrying after it cannot fix a
+ * migration version mismatch.
  */
 
 import {
 	type AccountMeta,
+	AccountRole,
 	type AccountSignerMeta,
 	type Address,
 	type Instruction,
@@ -42,18 +42,8 @@ export type MigrateInstruction<
 	TProgram extends string = typeof LOOTBOX_PROGRAM_PROGRAM_ADDRESS,
 	TAccountPayer extends string | AccountMeta<string> = string,
 	TAccountSystemProgram extends string | AccountMeta<string> = string,
-	TAccountLootboxState extends string | AccountMeta<string> = string,
-	TAccountVaultState extends string | AccountMeta<string> = string,
-	TAccountOpeningState extends string | AccountMeta<string> = string,
-	TAccountTemplateState extends string | AccountMeta<string> = string,
-	TAccountBundleState extends string | AccountMeta<string> = string,
-	TAccountTemplateOpeningState extends string | AccountMeta<string> = string,
-	TAccountResultReceiptState extends string | AccountMeta<string> = string,
-	TAccountPrizePoolState extends string | AccountMeta<string> = string,
-	TAccountPrizePoolItemState extends string | AccountMeta<string> = string,
-	TAccountExclusiveCollectionState extends string | AccountMeta<string> = string,
-	TAccountExclusiveAttachmentState extends string | AccountMeta<string> = string,
-	TRemainingAccounts extends readonly AccountMeta<string>[] = []
+	TRemainingAccounts extends readonly AccountMeta<string>[] =
+		readonly WritableAccount<string>[]
 > =
 	& Instruction<TProgram>
 	& InstructionWithData<ReadonlyUint8Array>
@@ -65,140 +55,61 @@ export type MigrateInstruction<
 				: TAccountPayer,
 			TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram>
 				: TAccountSystemProgram,
-			TAccountLootboxState extends string ? WritableAccount<TAccountLootboxState>
-				: TAccountLootboxState,
-			TAccountVaultState extends string ? WritableAccount<TAccountVaultState>
-				: TAccountVaultState,
-			TAccountOpeningState extends string ? WritableAccount<TAccountOpeningState>
-				: TAccountOpeningState,
-			TAccountTemplateState extends string ? WritableAccount<TAccountTemplateState>
-				: TAccountTemplateState,
-			TAccountBundleState extends string ? WritableAccount<TAccountBundleState>
-				: TAccountBundleState,
-			TAccountTemplateOpeningState extends string ? WritableAccount<TAccountTemplateOpeningState>
-				: TAccountTemplateOpeningState,
-			TAccountResultReceiptState extends string ? WritableAccount<TAccountResultReceiptState>
-				: TAccountResultReceiptState,
-			TAccountPrizePoolState extends string ? WritableAccount<TAccountPrizePoolState>
-				: TAccountPrizePoolState,
-			TAccountPrizePoolItemState extends string ? WritableAccount<TAccountPrizePoolItemState>
-				: TAccountPrizePoolItemState,
-			TAccountExclusiveCollectionState extends string ? WritableAccount<TAccountExclusiveCollectionState>
-				: TAccountExclusiveCollectionState,
-			TAccountExclusiveAttachmentState extends string ? WritableAccount<TAccountExclusiveAttachmentState>
-				: TAccountExclusiveAttachmentState,
 			...TRemainingAccounts,
 		]
 	>;
 
 export type MigrateInput<
 	TAccountPayer extends string = string,
-	TAccountSystemProgram extends string = string,
-	TAccountLootboxState extends string = string,
-	TAccountVaultState extends string = string,
-	TAccountOpeningState extends string = string,
-	TAccountTemplateState extends string = string,
-	TAccountBundleState extends string = string,
-	TAccountTemplateOpeningState extends string = string,
-	TAccountResultReceiptState extends string = string,
-	TAccountPrizePoolState extends string = string,
-	TAccountPrizePoolItemState extends string = string,
-	TAccountExclusiveCollectionState extends string = string,
-	TAccountExclusiveAttachmentState extends string = string
+	TAccountSystemProgram extends string = string
 > = {
 	payer?: TransactionSigner<TAccountPayer>;
 	systemProgram?: Address<TAccountSystemProgram>;
-	lootboxState?: Address<TAccountLootboxState>;
-	vaultState?: Address<TAccountVaultState>;
-	openingState?: Address<TAccountOpeningState>;
-	templateState?: Address<TAccountTemplateState>;
-	bundleState?: Address<TAccountBundleState>;
-	templateOpeningState?: Address<TAccountTemplateOpeningState>;
-	resultReceiptState?: Address<TAccountResultReceiptState>;
-	prizePoolState?: Address<TAccountPrizePoolState>;
-	prizePoolItemState?: Address<TAccountPrizePoolItemState>;
-	exclusiveCollectionState?: Address<TAccountExclusiveCollectionState>;
-	exclusiveAttachmentState?: Address<TAccountExclusiveAttachmentState>;
+	accounts?: readonly Address[];
+	maxSteps?: number;
 };
 
 /**
- * Composes the reserved `Migrate` instruction.
+ * Composes the reserved `Migrate` instruction, which only validates.
  *
- * Every migratable account is optional: omitted slots are filled with the
- * program-address placeholder and trailing omitted slots are dropped, so a
- * client sends only the accounts it needs to migrate. The `payer` funds rent
- * deficits and must be a writable signer; omit it when no migration needs
- * funding. `systemProgram` defaults to the system program, the only account
- * the program accepts in that slot. The program caps the whole
- * instruction's rent transfers at a program-chosen lamport budget.
+ * Accounts are `[payer, systemProgram, ...accounts]`. Slot 0 is always the
+ * payer and slot 1 the system program; only the `accounts` tail may be in any
+ * order. Each tail entry must be a writable, program-owned Lootbox state
+ * account at the current schema version, listed once. Stale and unknown
+ * accounts are rejected.
+ *
+ * No data changes and no rent moves, so omit `payer` to send the
+ * program-address placeholder. A supplied payer must be a writable signer.
+ * `systemProgram` defaults to the system program, the only address accepted
+ * in slot 1. `maxSteps` (`1..=255`) is accepted but applies no steps.
  */
 export function getMigrateInstruction<
 	TAccountPayer extends string = string,
 	TAccountSystemProgram extends string = string,
-	TAccountLootboxState extends string = string,
-	TAccountVaultState extends string = string,
-	TAccountOpeningState extends string = string,
-	TAccountTemplateState extends string = string,
-	TAccountBundleState extends string = string,
-	TAccountTemplateOpeningState extends string = string,
-	TAccountResultReceiptState extends string = string,
-	TAccountPrizePoolState extends string = string,
-	TAccountPrizePoolItemState extends string = string,
-	TAccountExclusiveCollectionState extends string = string,
-	TAccountExclusiveAttachmentState extends string = string,
 	TProgramAddress extends Address = typeof LOOTBOX_PROGRAM_PROGRAM_ADDRESS
 >(
 	input: MigrateInput<
 		TAccountPayer,
-		TAccountSystemProgram,
-		TAccountLootboxState,
-		TAccountVaultState,
-		TAccountOpeningState,
-		TAccountTemplateState,
-		TAccountBundleState,
-		TAccountTemplateOpeningState,
-		TAccountResultReceiptState,
-		TAccountPrizePoolState,
-		TAccountPrizePoolItemState,
-		TAccountExclusiveCollectionState,
-		TAccountExclusiveAttachmentState
+		TAccountSystemProgram
 	>,
 	config?: { programAddress?: TProgramAddress },
 ): MigrateInstruction<
 	TProgramAddress,
 	TAccountPayer,
-	TAccountSystemProgram,
-	TAccountLootboxState,
-	TAccountVaultState,
-	TAccountOpeningState,
-	TAccountTemplateState,
-	TAccountBundleState,
-	TAccountTemplateOpeningState,
-	TAccountResultReceiptState,
-	TAccountPrizePoolState,
-	TAccountPrizePoolItemState,
-	TAccountExclusiveCollectionState,
-	TAccountExclusiveAttachmentState
+	TAccountSystemProgram
 > {
 	// Program address.
 	const programAddress = config?.programAddress ??
 		LOOTBOX_PROGRAM_PROGRAM_ADDRESS;
 
-	// Original accounts.
+	// Leading accounts.
 	const originalAccounts = {
 		payer: { value: input.payer ?? null, isWritable: true },
-		systemProgram: { value: input.systemProgram ?? ("11111111111111111111111111111111" as Address<"11111111111111111111111111111111">), isWritable: false },
-		lootboxState: { value: input.lootboxState ?? null, isWritable: true },
-		vaultState: { value: input.vaultState ?? null, isWritable: true },
-		openingState: { value: input.openingState ?? null, isWritable: true },
-		templateState: { value: input.templateState ?? null, isWritable: true },
-		bundleState: { value: input.bundleState ?? null, isWritable: true },
-		templateOpeningState: { value: input.templateOpeningState ?? null, isWritable: true },
-		resultReceiptState: { value: input.resultReceiptState ?? null, isWritable: true },
-		prizePoolState: { value: input.prizePoolState ?? null, isWritable: true },
-		prizePoolItemState: { value: input.prizePoolItemState ?? null, isWritable: true },
-		exclusiveCollectionState: { value: input.exclusiveCollectionState ?? null, isWritable: true },
-		exclusiveAttachmentState: { value: input.exclusiveAttachmentState ?? null, isWritable: true },
+		systemProgram: {
+			value: input.systemProgram ??
+				("11111111111111111111111111111111" as Address<"11111111111111111111111111111111">),
+			isWritable: false,
+		},
 	};
 	const accounts = originalAccounts as Record<
 		keyof typeof originalAccounts,
@@ -206,49 +117,44 @@ export function getMigrateInstruction<
 	>;
 	const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
 
-	// Migratable slots after the last provided account may be truncated: the
-	// program treats a missing trailing slot exactly like the program-address
-	// placeholder. The payer and system program slots are always sent.
-	const provided: readonly unknown[] = [input.lootboxState, input.vaultState, input.openingState, input.templateState, input.bundleState, input.templateOpeningState, input.resultReceiptState, input.prizePoolState, input.prizePoolItemState, input.exclusiveCollectionState, input.exclusiveAttachmentState];
-	let lastProvided = -1;
-	for (let index = 0; index < provided.length; index += 1) {
-		if (provided[index] != null) {
-			lastProvided = index;
+	const discriminator = getMigrateDiscriminatorBytes();
+	let data: ReadonlyUint8Array = discriminator;
+	if (input.maxSteps !== undefined) {
+		if (
+			!Number.isInteger(input.maxSteps) ||
+			input.maxSteps < 1 ||
+			input.maxSteps > 255
+		) {
+			throw new RangeError(
+				`Migrate maxSteps must be an integer between 1 and 255, received ${
+					String(input.maxSteps)
+				}`,
+			);
 		}
+		const bytes = new Uint8Array(discriminator.length + 1);
+		bytes.set(discriminator, 0);
+		bytes[discriminator.length] = input.maxSteps;
+		data = bytes;
 	}
+
+	const migratableMetas: WritableAccount<string>[] = (input.accounts ?? []).map(
+		(accountAddress) => ({
+			address: accountAddress,
+			role: AccountRole.WRITABLE,
+		}),
+	);
 
 	return Object.freeze({
 		accounts: [
-		getAccountMeta("payer", accounts.payer),
-		getAccountMeta("systemProgram", accounts.systemProgram),
-		getAccountMeta("lootboxState", accounts.lootboxState),
-		getAccountMeta("vaultState", accounts.vaultState),
-		getAccountMeta("openingState", accounts.openingState),
-		getAccountMeta("templateState", accounts.templateState),
-		getAccountMeta("bundleState", accounts.bundleState),
-		getAccountMeta("templateOpeningState", accounts.templateOpeningState),
-		getAccountMeta("resultReceiptState", accounts.resultReceiptState),
-		getAccountMeta("prizePoolState", accounts.prizePoolState),
-		getAccountMeta("prizePoolItemState", accounts.prizePoolItemState),
-		getAccountMeta("exclusiveCollectionState", accounts.exclusiveCollectionState),
-		getAccountMeta("exclusiveAttachmentState", accounts.exclusiveAttachmentState),
-		].slice(0, 2 + lastProvided + 1),
-		data: getMigrateDiscriminatorBytes(),
+			getAccountMeta("payer", accounts.payer),
+			getAccountMeta("systemProgram", accounts.systemProgram),
+			...migratableMetas,
+		],
+		data,
 		programAddress,
 	} as MigrateInstruction<
 		TProgramAddress,
-	TAccountPayer,
-	TAccountSystemProgram,
-	TAccountLootboxState,
-	TAccountVaultState,
-	TAccountOpeningState,
-	TAccountTemplateState,
-	TAccountBundleState,
-	TAccountTemplateOpeningState,
-	TAccountResultReceiptState,
-	TAccountPrizePoolState,
-	TAccountPrizePoolItemState,
-	TAccountExclusiveCollectionState,
-	TAccountExclusiveAttachmentState
+		TAccountPayer,
+		TAccountSystemProgram
 	>);
 }

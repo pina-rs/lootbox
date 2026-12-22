@@ -7,6 +7,7 @@ import {
 	assertWorkspaceVersions,
 	normalizeDartHashes,
 	normalizeDartManifest,
+	normalizeMigrationDocs,
 	normalizeRustEventProjectionTests,
 	normalizeRustManifest,
 	normalizeRustVersionEnvelopeGuards,
@@ -238,4 +239,106 @@ test("guards generated event version reads for strict indexed access", () => {
 		normalized,
 		"idempotent",
 	);
+});
+
+function assertMigrationDocsRewritten(source, expected) {
+	const normalized = normalizeMigrationDocs(source);
+	assert.equal(normalized, expected);
+	assert.equal(normalizeMigrationDocs(normalized), normalized, "idempotent");
+}
+
+test("rewrites Migrate docs without touching code or indentation", () => {
+	assertMigrationDocsRewritten(
+		`/// Accounts and optional step cap for the self-describing, chunkable
+/// reserved \`Migrate\` instruction.
+pub struct Migrate;
+`,
+		`/// Accounts and optional step cap for the reserved \`Migrate\` instruction,
+/// which only validates Lootbox state accounts that are already current.
+pub struct Migrate;
+`,
+	);
+	assertMigrationDocsRewritten(
+		`/**
+ * The framework-owned \`Migrate\` instruction: it runs the program's on-demand
+ * account migrations on their own, so the payer authorizes exactly the
+ * migration cost and the business instruction that follows sees current
+ * data. The intended flow around any instruction that failed with a
+ * migration version mismatch is catch -> migrate -> retry.
+ */
+export const MIGRATE_DISCRIMINATOR = 255;
+`,
+		`/**
+ * The framework-owned \`Migrate\` instruction. Lootbox only validates state
+ * accounts that are already current: it never migrates data or moves
+ * lamports, and it rejects stale accounts, so retrying after it cannot fix a
+ * migration version mismatch.
+ */
+export const MIGRATE_DISCRIMINATOR = 255;
+`,
+	);
+});
+
+test("rewrites account staleness guidance in every client", () => {
+	// Trailing whitespace is only stripped after normalization runs.
+	assertMigrationDocsRewritten(
+		`\t/// The envelope names this account but the stored version predates this client: migrate the account on-chain, then retry.${" "}
+\tStale { stored: u8 },
+\t/// Decodes bytes and tells stale envelopes (migrate the account) apart.
+`,
+		`\t/// The envelope names this account but the stored version predates this client. Lootbox's \`Migrate\` instruction rejects it and cannot upgrade it.
+\tStale { stored: u8 },
+\t/// Decodes bytes and tells stale envelopes (\`Migrate\` cannot upgrade them) apart.
+`,
+	);
+	assertMigrationDocsRewritten(
+		`/**
+ * this client's schema. Those are exactly the accounts
+ * {@link getMigrateInstruction} can bring current; every other mismatch is
+ * reported by the decoder when the account is decoded.
+ *
+ * \`\`\`ts
+ * const account = await fetchEncodedAccount(rpc, address);
+ * if (account.exists && vaultStateNeedsMigration(account.data)) {
+ * 	// Migrate first, then retry the instruction that failed.
+ * 	await send(getMigrateInstruction({ accounts: [address], payer }));
+ * }
+ * \`\`\`
+ */
+`,
+		`/**
+ * this client's schema. Lootbox cannot upgrade such an account:
+ * {@link getMigrateInstruction} only validates current accounts and rejects
+ * stale ones. Every other mismatch is reported by the decoder when the
+ * account is decoded.
+ */
+`,
+	);
+	assertMigrationDocsRewritten(
+		`/// than this client's schema — exactly the accounts [getMigrateInstruction]
+/// can bring current. Decoding reports every other mismatch.
+`,
+		`/// than this client's schema. Lootbox cannot upgrade such an account:
+/// [getMigrateInstruction] only validates current accounts and rejects stale
+/// ones. Decoding reports every other mismatch.
+`,
+	);
+});
+
+test("fails generation on unrecognized migration guidance", () => {
+	for (
+		const source of [
+			"/// Advance stale accounts in bounded chunks.\n",
+			" * Migrate first, then send the instruction again.\n",
+			"/** The payer funds rent deficits. */\n",
+		]
+	) {
+		assert.throws(
+			() => normalizeMigrationDocs(source),
+			/Unrecognized migration documentation/,
+		);
+	}
+
+	const code = 'const chunk = "migrate the account";\n';
+	assert.equal(normalizeMigrationDocs(code), code);
 });

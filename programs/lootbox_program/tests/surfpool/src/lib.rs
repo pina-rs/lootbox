@@ -52,7 +52,7 @@ const WRAPPED_SOL_MINT: &str = "So11111111111111111111111111111111111111112";
 const MINT_SPACE: u64 = 82;
 const FUND: u64 = 50_000_000;
 
-/// Pina 0.26's default entrypoint macros consume the SIMD-0449 trailing
+/// Pina's default entrypoint macros consume the SIMD-0449 trailing
 /// account-pointer table, so the Surfpool runtime has to activate it.
 const SIMD_0449_FEATURE: &str = "ptr9umikaeAS7ZBBp2fsfRhie16F1V2jCKA2y6gXNAK";
 

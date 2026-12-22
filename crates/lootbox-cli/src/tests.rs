@@ -548,13 +548,64 @@ fn fund_core_asset_prize_builds() {
 		PK1,
 		"--log-wrapper",
 		PK2,
-		"--plugin-accounts",
-		PK3,
 	])
 	.expect("builds");
 
 	assert_eq!(instruction.data[0], 17);
 	assert_eq!(instruction.data.len(), 2);
+}
+
+#[test]
+fn core_asset_commands_refuse_plugin_accounts() {
+	let asset = [
+		"--template",
+		PK2,
+		"--bundle",
+		PK3,
+		"--asset",
+		PK1,
+		"--collection",
+		PK2,
+		"--core-program",
+		PK3,
+		"--system-program",
+		PK1,
+		"--log-wrapper",
+		PK2,
+	];
+	let commands: [&[&str]; 3] = [
+		&["fund-core-asset-prize", "--authority", PK1],
+		&[
+			"claim-core-asset-prize",
+			"--payer",
+			PK1,
+			"--opening",
+			PK3,
+			"--recipient",
+			PK2,
+			"--asset-index",
+			"0",
+		],
+		&[
+			"reclaim-core-asset-prize",
+			"--authority",
+			PK1,
+			"--box-mint",
+			PK3,
+			"--asset-index",
+			"0",
+		],
+	];
+
+	for command in commands {
+		let fixed = [command, &asset[..]].concat();
+		parse(&fixed).expect("parses the fixed accounts");
+
+		let extended = [&fixed[..], &["--plugin-accounts", PK3]].concat();
+		let error = parse(&extended).expect_err("refuses the unsupported flag");
+
+		assert_eq!(error.kind(), clap::error::ErrorKind::UnknownArgument);
+	}
 }
 
 #[test]
@@ -579,7 +630,7 @@ fn fund_compressed_nft_prize_builds() {
 		PK2,
 		"--system-program",
 		PK3,
-		"--proof-accounts",
+		"--proof-account",
 		PK1,
 		"--root",
 		HASH32,
@@ -670,8 +721,6 @@ fn claim_core_asset_prize_builds() {
 		PK3,
 		"--log-wrapper",
 		PK1,
-		"--plugin-accounts",
-		PK2,
 		"--asset-index",
 		"1",
 	])
@@ -705,7 +754,7 @@ fn claim_compressed_nft_prize_builds() {
 		PK3,
 		"--system-program",
 		PK1,
-		"--proof-accounts",
+		"--proof-account",
 		PK2,
 		"--asset-index",
 		"0",
@@ -796,8 +845,6 @@ fn reclaim_core_asset_prize_builds() {
 		PK2,
 		"--log-wrapper",
 		PK3,
-		"--plugin-accounts",
-		PK1,
 		"--asset-index",
 		"0",
 	])
@@ -831,7 +878,7 @@ fn reclaim_compressed_nft_prize_builds() {
 		PK3,
 		"--system-program",
 		PK1,
-		"--proof-accounts",
+		"--proof-account",
 		PK2,
 		"--asset-index",
 		"1",
@@ -1177,7 +1224,7 @@ fn claim_compressed_nft_rejects_bad_hex() {
 		PK3,
 		"--system-program",
 		PK1,
-		"--proof-accounts",
+		"--proof-account",
 		PK2,
 		"--asset-index",
 		"0",
@@ -1223,7 +1270,7 @@ fn fund_compressed_nft_rejects_bad_hex() {
 		PK2,
 		"--system-program",
 		PK3,
-		"--proof-accounts",
+		"--proof-account",
 		PK1,
 		"--root",
 		HASH32,
@@ -1263,7 +1310,7 @@ fn reclaim_compressed_nft_rejects_bad_hex() {
 		PK3,
 		"--system-program",
 		PK1,
-		"--proof-accounts",
+		"--proof-account",
 		PK2,
 		"--asset-index",
 		"1",

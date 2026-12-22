@@ -10,3 +10,8 @@ homepage.workspace = true
 
 [dependencies]
 pina = { workspace = true }
+
+[dev-dependencies]
+lootbox_program_client = { workspace = true }
+solana-instruction = { workspace = true }
+solana-pubkey = { workspace = true }

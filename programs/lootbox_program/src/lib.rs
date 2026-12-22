@@ -431,71 +431,50 @@ pub(crate) fn select_outcome(
 	Err(lootbox_error(LootboxError::EntropyRejectionExhausted))
 }
 
-/// Largest total rent top-up the reserved `Migrate` instruction may draw from
-/// its payer across every account slot in one invocation.
-pub(crate) const MAX_MIGRATION_LAMPORTS: u64 = 1_000_000;
-
-/// Fail closed unless one reserved-route slot is already at the current
-/// schema version.
+/// Fail closed unless one reserved-route account is a known state type that is
+/// already at the current schema version.
 ///
 /// The reserved `Migrate` instruction is permissionless, so any third party
 /// could otherwise force a future schema transition onto live accounts at a
 /// time of their choosing. Until a maintainer deliberately replaces this
 /// tripwire with an authority-checked migration entry point, the route may
 /// only validate accounts that have nothing to migrate.
-pub(crate) fn assert_migration_slot_is_current<T: MigratableAccount>(
-	program_id: &Address,
-	accounts: &[AccountView],
-	index: usize,
-) -> ProgramResult {
-	let Some(account) = accounts.get(index) else {
-		return Ok(());
-	};
-
-	if account.address() == program_id {
-		return Ok(());
+fn assert_migration_account_is_current(data: &[u8]) -> ProgramResult {
+	fn check<T: MigratableAccount>(data: &[u8]) -> Option<ProgramResult> {
+		T::matches_discriminator(data).then(|| {
+			T::require_current_migration_version(data)
+				.map_err(|_| lootbox_error(LootboxError::MigrationLocked))?;
+			T::validate_current_migration(data)
+		})
 	}
 
-	let data = account.try_borrow()?;
-
-	if !T::matches_discriminator(&data) || T::require_current_migration_version(&data).is_err() {
-		return Err(lootbox_error(LootboxError::MigrationLocked));
-	}
-
-	Ok(())
+	check::<TemplateState>(data)
+		.or_else(|| check::<BundleState>(data))
+		.or_else(|| check::<TemplateOpeningState>(data))
+		.or_else(|| check::<ResultReceiptState>(data))
+		.or_else(|| check::<PrizePoolState>(data))
+		.or_else(|| check::<PrizePoolItemState>(data))
+		.or_else(|| check::<ExclusiveCollectionState>(data))
+		.or_else(|| check::<ExclusiveAttachmentState>(data))
+		.or_else(|| check::<BoxCurveState>(data))
+		.unwrap_or_else(|| Err(lootbox_error(LootboxError::MigrationLocked)))
 }
 
 /// Runs the reserved framework `Migrate` instruction.
 ///
-/// Accounts are `[payer, systemProgram, template,
-/// bundle, templateOpening, resultReceipt, prizePool, prizePoolItem,
-/// exclusiveCollection, exclusiveAttachment, boxCurve]`; every
-/// state slot is optional and skipped when it holds the program-address
-/// placeholder.
-pub(crate) fn process_migrate(program_id: &Address, accounts: &mut [AccountView]) -> ProgramResult {
-	assert_migration_slot_is_current::<TemplateState>(program_id, accounts, 2)?;
-	assert_migration_slot_is_current::<BundleState>(program_id, accounts, 3)?;
-	assert_migration_slot_is_current::<TemplateOpeningState>(program_id, accounts, 4)?;
-	assert_migration_slot_is_current::<ResultReceiptState>(program_id, accounts, 5)?;
-	assert_migration_slot_is_current::<PrizePoolState>(program_id, accounts, 6)?;
+/// Accounts are `[payer, systemProgram, ...states]`, where the state accounts
+/// may appear in any order and a slot holding the program address is skipped.
+/// `data` may carry a trailing non-zero `max_steps` byte. Nothing is migrated
+/// and no lamports move: the route only validates.
+pub(crate) fn process_migrate(
+	program_id: &Address,
+	accounts: &mut [AccountView],
+	data: &[u8],
+) -> ProgramResult {
+	parse_migrate_max_steps(data, size_of::<u8>())?;
 
-	assert_migration_slot_is_current::<PrizePoolItemState>(program_id, accounts, 7)?;
-	assert_migration_slot_is_current::<ExclusiveCollectionState>(program_id, accounts, 8)?;
-	assert_migration_slot_is_current::<ExclusiveAttachmentState>(program_id, accounts, 9)?;
-	assert_migration_slot_is_current::<BoxCurveState>(program_id, accounts, 10)?;
-
-	let mut context = MigrateContext::new(program_id, accounts, Some(MAX_MIGRATION_LAMPORTS))?;
-	context.run_optional::<TemplateState>(2)?;
-	context.run_optional::<BundleState>(3)?;
-	context.run_optional::<TemplateOpeningState>(4)?;
-	context.run_optional::<ResultReceiptState>(5)?;
-
-	context.run_optional::<PrizePoolState>(6)?;
-	context.run_optional::<PrizePoolItemState>(7)?;
-	context.run_optional::<ExclusiveCollectionState>(8)?;
-	context.run_optional::<ExclusiveAttachmentState>(9)?;
-	context.run_optional::<BoxCurveState>(10)?;
-	Ok(())
+	MigrateContext::new(program_id, accounts, None)?
+		.for_each_account(|slot| slot.with_data(assert_migration_account_is_current)?)
 }
 
 /// Stranded pool-item claims, dispatched out of line.
@@ -711,7 +690,7 @@ pub fn process_instruction(
 	data: &[u8],
 ) -> ProgramResult {
 	if is_migrate_instruction(data) {
-		return process_migrate(program_id, accounts);
+		return process_migrate(program_id, accounts, data);
 	}
 
 	let instruction: LootboxInstruction = parse_instruction(program_id, &ID, data)?;
@@ -921,7 +900,21 @@ mod tests {
 	#[test]
 	fn reserved_migration_discriminator_requires_an_exact_envelope() {
 		assert!(is_migrate_instruction(&[MIGRATE_DISCRIMINATOR_U8]));
-		assert!(!is_migrate_instruction(&[MIGRATE_DISCRIMINATOR_U8, 0,]));
+		assert!(is_migrate_instruction(&[MIGRATE_DISCRIMINATOR_U8, 1]));
+		assert!(!is_migrate_instruction(&[MIGRATE_DISCRIMINATOR_U8, 1, 1]));
+	}
+
+	#[test]
+	fn reserved_migration_only_accepts_current_state_accounts() {
+		let locked = Err(lootbox_error(LootboxError::MigrationLocked));
+		let mut account = alloc::vec![0; TemplateOpeningState::SIZE];
+		TemplateOpeningState::initialize(&mut account, |_| Ok(())).expect("template opening state");
+		assert_eq!(assert_migration_account_is_current(&account), Ok(()));
+
+		account[1] = 1;
+		assert_eq!(assert_migration_account_is_current(&account), locked);
+		assert_eq!(assert_migration_account_is_current(&[0]), locked);
+		assert_eq!(assert_migration_account_is_current(&[]), locked);
 	}
 
 	proptest! {

@@ -42,13 +42,10 @@ pub struct FundCompressedNftPrize {
 	pub compression_program: solana_pubkey::Pubkey,
 	/// System program, forwarded to Bubblegum.
 	pub system_program: solana_pubkey::Pubkey,
-	/// Merkle proof nodes in leaf-to-root order, at most 16; deeper trees need
-	/// canopy.
-	pub proof_accounts: solana_pubkey::Pubkey,
 }
 
 impl FundCompressedNftPrize {
-	pub fn new(authority: solana_pubkey::Pubkey, template: solana_pubkey::Pubkey, bundle: solana_pubkey::Pubkey, tree_config: solana_pubkey::Pubkey, merkle_tree: solana_pubkey::Pubkey, bubblegum_program: solana_pubkey::Pubkey, log_wrapper: solana_pubkey::Pubkey, compression_program: solana_pubkey::Pubkey, system_program: solana_pubkey::Pubkey, proof_accounts: solana_pubkey::Pubkey) -> Self {
+	pub fn new(authority: solana_pubkey::Pubkey, template: solana_pubkey::Pubkey, bundle: solana_pubkey::Pubkey, tree_config: solana_pubkey::Pubkey, merkle_tree: solana_pubkey::Pubkey, bubblegum_program: solana_pubkey::Pubkey, log_wrapper: solana_pubkey::Pubkey, compression_program: solana_pubkey::Pubkey, system_program: solana_pubkey::Pubkey) -> Self {
 		Self {
 			authority,
 			template,
@@ -59,7 +56,6 @@ impl FundCompressedNftPrize {
 			log_wrapper,
 			compression_program,
 			system_program,
-			proof_accounts,
 		}
 	}
 
@@ -73,7 +69,7 @@ impl FundCompressedNftPrize {
 		data: FundCompressedNftPrizeInstructionData,
 		remaining_accounts: &[solana_instruction::AccountMeta],
 	) -> solana_instruction::Instruction {
-		let mut accounts = Vec::with_capacity(10 + remaining_accounts.len());
+		let mut accounts = Vec::with_capacity(9 + remaining_accounts.len());
 		accounts.push(solana_instruction::AccountMeta::new_readonly(self.authority, true));
 		accounts.push(solana_instruction::AccountMeta::new_readonly(self.template, false));
 		accounts.push(solana_instruction::AccountMeta::new(self.bundle, false));
@@ -83,7 +79,6 @@ impl FundCompressedNftPrize {
 		accounts.push(solana_instruction::AccountMeta::new_readonly(self.log_wrapper, false));
 		accounts.push(solana_instruction::AccountMeta::new_readonly(self.compression_program, false));
 		accounts.push(solana_instruction::AccountMeta::new_readonly(self.system_program, false));
-		accounts.push(solana_instruction::AccountMeta::new_readonly(self.proof_accounts, false));
 		accounts.extend_from_slice(remaining_accounts);
 		solana_instruction::Instruction {
 			program_id: crate::LOOTBOX_PROGRAM_ID,

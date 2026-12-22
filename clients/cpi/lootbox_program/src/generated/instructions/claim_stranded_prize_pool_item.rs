@@ -93,11 +93,6 @@ pub struct ClaimStrandedPrizePoolItem<'account, 'argument> {
 	/// Required privileges: read-only.
 	pub system_program: &'account AccountView,
 
-	/// CPI account `proofAccounts`.
-	/// Merkle proof nodes in leaf-to-root order.
-	/// Required privileges: read-only.
-	pub proof_accounts: &'account AccountView,
-
 	/// Instruction arguments encoded and sent as CPI data for `claim_stranded_prize_pool_item`.
 	pub ix: ClaimStrandedPrizePoolItemIx<'argument>,
 }
@@ -174,7 +169,7 @@ impl<'account, 'argument> ClaimStrandedPrizePoolItem<'account, 'argument> {
 		program: &ProgramAccount<'_>,
 		signers: &[Signer<'_, '_>],
 	) -> ProgramResult {
-		let accounts: [CpiHandle<'_>; 14] = [
+		let accounts: [CpiHandle<'_>; 13] = [
 			CpiHandle::readonly(self.template),
 			CpiHandle::writable(self.opening)?,
 			CpiHandle::writable(self.bundle)?,
@@ -188,7 +183,6 @@ impl<'account, 'argument> ClaimStrandedPrizePoolItem<'account, 'argument> {
 			CpiHandle::readonly(self.log_wrapper),
 			CpiHandle::readonly(self.compression_program),
 			CpiHandle::readonly(self.system_program),
-			CpiHandle::readonly(self.proof_accounts),
 		];
 		let data = self.ix.to_bytes()?;
 		let context = CpiContext::new(*program, accounts);

@@ -1,5 +1,5 @@
 {
-	"abiVersion": "0.21",
+	"abiVersion": "0.22",
 	"programId": "LootKCMiRgk7jcfJiydzgdjEu4WkPce3WdPwepB8J2E",
 	"versionType": "u8",
 	"contracts": {
@@ -1647,9 +1647,6 @@
 							},
 							{
 								"name": "log_wrapper"
-							},
-							{
-								"name": "plugin_accounts"
 							}
 						]
 					}
@@ -1708,9 +1705,6 @@
 							},
 							{
 								"name": "log_wrapper"
-							},
-							{
-								"name": "plugin_accounts"
 							}
 						]
 					}
@@ -1764,9 +1758,6 @@
 							},
 							{
 								"name": "log_wrapper"
-							},
-							{
-								"name": "plugin_accounts"
 							}
 						]
 					}
@@ -1834,9 +1825,6 @@
 							},
 							{
 								"name": "system_program"
-							},
-							{
-								"name": "proof_accounts"
 							}
 						]
 					}
@@ -1912,9 +1900,6 @@
 							},
 							{
 								"name": "system_program"
-							},
-							{
-								"name": "proof_accounts"
 							}
 						]
 					}
@@ -1989,9 +1974,6 @@
 							},
 							{
 								"name": "system_program"
-							},
-							{
-								"name": "proof_accounts"
 							}
 						]
 					}
@@ -2460,9 +2442,6 @@
 							{
 								"name": "system_program",
 								"defaultValue": "publicKey:11111111111111111111111111111111"
-							},
-							{
-								"name": "proof_accounts"
 							}
 						]
 					}
@@ -2635,9 +2614,6 @@
 							{
 								"name": "system_program",
 								"defaultValue": "publicKey:11111111111111111111111111111111"
-							},
-							{
-								"name": "proof_accounts"
 							}
 						]
 					}
@@ -2727,9 +2703,6 @@
 							{
 								"name": "system_program",
 								"defaultValue": "publicKey:11111111111111111111111111111111"
-							},
-							{
-								"name": "proof_accounts"
 							}
 						]
 					}
@@ -3555,9 +3528,6 @@
 							{
 								"name": "system_program",
 								"defaultValue": "publicKey:11111111111111111111111111111111"
-							},
-							{
-								"name": "proof_accounts"
 							}
 						]
 					}

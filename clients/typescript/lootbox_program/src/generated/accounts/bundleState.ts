@@ -243,17 +243,10 @@ export const BUNDLE_STATE_MIGRATION_VERSION = 0;
 /**
  * Cheap envelope check for a fetched `BundleState` account: `true` only when the
  * bytes name this account's discriminator and a migration version older than
- * this client's schema. Those are exactly the accounts
- * {@link getMigrateInstruction} can bring current; every other mismatch is
- * reported by the decoder when the account is decoded.
- *
- * ```ts
- * const account = await fetchEncodedAccount(rpc, address);
- * if (account.exists && bundleStateNeedsMigration(account.data)) {
- * 	// Migrate first, then retry the instruction that failed.
- * 	await send(getMigrateInstruction({ bundleState: address, payer }));
- * }
- * ```
+ * this client's schema. Lootbox cannot upgrade such an account:
+ * {@link getMigrateInstruction} only validates current accounts and rejects
+ * stale ones. Every other mismatch is reported by the decoder when the
+ * account is decoded.
  */
 export function bundleStateNeedsMigration(data: ReadonlyUint8Array): boolean {
 	if (data.length < 2) {

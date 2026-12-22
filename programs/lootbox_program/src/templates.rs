@@ -332,6 +332,24 @@ pub struct ResultReceiptState {
 #[pda(seeds = [SEED_SERVICE_VAULT, template: Address])]
 pub struct ServiceVault {}
 
+impl ServiceVault {
+	/// Require `account` to be `template`'s vault at its recorded bump.
+	///
+	/// The vault has no data to carry its own bump, so the template does. The
+	/// bump was proven canonical when it was recorded, which makes this the
+	/// sibling-account form of the check `#[pda]` generates for a stored bump.
+	/// Pina's IDL reads the call to publish the vault's seeds to clients.
+	fn assert_stored_bump(account: &AccountView, bump: u8, template: &Address) -> ProgramResult {
+		let seeds = Self::seeds(template);
+
+		if !is_derived_address(account.address(), &seeds.as_slices(), bump, &ID) {
+			return Err(ProgramError::InvalidSeeds);
+		}
+
+		Ok(())
+	}
+}
+
 /// Compact, append-only Bubblegum inventory for one bundle manifest slot.
 ///
 /// The account pays only for deposited bitmap bytes: one byte for every eight
@@ -1094,10 +1112,10 @@ fn assert_bundle(account: &AccountView, template: &Address) -> ProgramResult {
 		return Err(lootbox_error(LootboxError::InvalidPrize));
 	}
 
-	let seeds = BundleState::seeds(template, bundle.index.get()).with_bump(bundle.bump);
-	account.assert_seeds_with_bump(&seeds.as_slices(), &ID)?;
+	let index = bundle.index.get();
+	drop(bundle);
 
-	Ok(())
+	BundleState::assert_seeds(account, template, index, &ID)
 }
 
 fn has_service_vault(state: &TemplateStateHeader) -> bool {
@@ -1113,8 +1131,7 @@ fn assert_service_vault(
 		return Ok(());
 	}
 
-	let seeds = ServiceVault::seeds(template).with_bump(state.service_vault_bump);
-	account.assert_seeds_with_bump(&seeds.as_slices(), &ID)?;
+	ServiceVault::assert_stored_bump(account, state.service_vault_bump, template)?;
 
 	if account.owner() != system::ID || !account.is_data_empty() {
 		return Err(lootbox_error(LootboxError::InvalidServiceAccount));
@@ -1724,11 +1741,10 @@ impl<'a> ProcessAccountInfos<'a> for FundTokenPrizeAccounts<'a> {
 
 		let decimals = mint.decimals();
 		drop(mint);
-		let escrow = self.escrow.as_associated_token_account(
-			&bundle_address,
-			self.mint.address(),
-			&token_program,
-		)?;
+		let escrow = self
+			.escrow
+			.as_associated_token_account(&bundle_address, self.mint.address(), &token_program)?
+			.allow_any_extensions();
 		// Security: an escrow delegate or close authority could steal collateral.
 		if escrow.delegate().is_some() || escrow.close_authority().is_some() || escrow.is_frozen() {
 			return Err(lootbox_error(LootboxError::InvalidPrize));
@@ -1753,6 +1769,23 @@ impl<'a> ProcessAccountInfos<'a> for FundTokenPrizeAccounts<'a> {
 		)?;
 		drop(bundle);
 
+		// The escrow must hold exactly the recorded inventory, whatever the
+		// mint's fee schedule did to the transfer. Each branch reloads the
+		// balance right after its own transfer.
+		macro_rules! require_escrow_credit {
+			() => {
+				let escrow_after = self
+					.escrow
+					.as_token_account_for_program(&token_program)?
+					.allow_any_extensions()
+					.amount();
+
+				if escrow_after.checked_sub(escrow_before) != Some(deposit) {
+					return Err(PinaProgramError::UnverifiedTransfer.into());
+				}
+			};
+		}
+
 		if let Some(config) = transfer_fee {
 			// The issuer withholds its fee from the escrow's credit, so the
 			// funder sends the gross that leaves exactly `deposit` in escrow.
@@ -1775,6 +1808,7 @@ impl<'a> ProcessAccountInfos<'a> for FundTokenPrizeAccounts<'a> {
 				fee,
 			)
 			.invoke()?;
+			require_escrow_credit!();
 		} else if token_program == token_2022::ID {
 			self.token_program.assert_address(&token_2022::ID)?;
 
@@ -1787,6 +1821,7 @@ impl<'a> ProcessAccountInfos<'a> for FundTokenPrizeAccounts<'a> {
 				decimals,
 			)
 			.invoke()?;
+			require_escrow_credit!();
 		} else {
 			self.token_program.assert_address(&token::ID)?;
 			token::instructions::TransferChecked::new(
@@ -1798,17 +1833,7 @@ impl<'a> ProcessAccountInfos<'a> for FundTokenPrizeAccounts<'a> {
 				decimals,
 			)
 			.invoke()?;
-		}
-
-		// The escrow must hold exactly the recorded inventory, whatever the
-		// mint's fee schedule did to the transfer.
-		let escrow_after = self
-			.escrow
-			.as_token_account_for_program(&token_program)?
-			.amount();
-
-		if escrow_after.checked_sub(escrow_before) != Some(deposit) {
-			return Err(PinaProgramError::UnverifiedTransfer.into());
+			require_escrow_credit!();
 		}
 
 		Ok(())
@@ -1851,11 +1876,10 @@ impl<'a> ProcessAccountInfos<'a> for FundQuoteTokenPrizeAccounts<'a> {
 
 		let decimals = mint.decimals();
 		drop(mint);
-		let escrow = self.escrow.as_associated_token_account(
-			&bundle_address,
-			self.mint.address(),
-			&token_program,
-		)?;
+		let escrow = self
+			.escrow
+			.as_associated_token_account(&bundle_address, self.mint.address(), &token_program)?
+			.allow_any_extensions();
 
 		if escrow.delegate().is_some() || escrow.close_authority().is_some() || escrow.is_frozen() {
 			return Err(lootbox_error(LootboxError::InvalidPrize));
@@ -2017,9 +2041,9 @@ fn validate_market_lock(state: &TemplateStateHeader, supply: u64, now: i64) -> P
 }
 
 fn service_budget(state: &TemplateStateHeader) -> Result<(u64, u64), ProgramError> {
-	let rent = Rent::get()?;
+	let rent_schedule = Rent::get()?;
 	let receipt_rent = if state.result_receipts_enabled.get() {
-		rent.try_minimum_balance(ResultReceiptState::SIZE)?
+		rent_schedule.try_minimum_balance(ResultReceiptState::SIZE)?
 	} else {
 		0
 	};
@@ -2040,7 +2064,7 @@ fn service_budget(state: &TemplateStateHeader) -> Result<(u64, u64), ProgramErro
 		0
 	} else {
 		reserve
-			.checked_add(rent.try_minimum_balance(0)?)
+			.checked_add(rent_schedule.try_minimum_balance(0)?)
 			.ok_or(ProgramError::ArithmeticOverflow)?
 	};
 
@@ -2285,7 +2309,8 @@ impl<'a> ProcessAccountInfos<'a> for MintTemplateBoxesAccounts<'a> {
 
 		let account = self
 			.recipient_box_account
-			.as_token_account_for_program(&token_2022::ID)?;
+			.as_token_account_for_program(&token_2022::ID)?
+			.allow_any_extensions();
 		let recipient = *account.owner();
 		drop(account);
 		drop(self.recipient_box_account.as_associated_token_account(

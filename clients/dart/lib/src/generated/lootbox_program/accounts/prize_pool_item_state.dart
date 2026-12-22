@@ -223,8 +223,9 @@ const int prizePoolItemStateMigrationVersion = 0;
 
 /// Cheap envelope check for fetched `PrizePoolItemState` bytes: returns true only when
 /// the bytes carry this account's discriminator and a migration version older
-/// than this client's schema — exactly the accounts [getMigrateInstruction]
-/// can bring current. Decoding reports every other mismatch.
+/// than this client's schema. Lootbox cannot upgrade such an account:
+/// [getMigrateInstruction] only validates current accounts and rejects stale
+/// ones. Decoding reports every other mismatch.
 bool prizePoolItemStateNeedsMigration(List<int> data) {
   if (data.length < 2) {
     return false;

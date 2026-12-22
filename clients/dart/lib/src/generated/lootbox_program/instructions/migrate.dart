@@ -13,130 +13,55 @@ const migrateDiscriminator = 255;
 
 Uint8List getMigrateDiscriminatorBytes() => Uint8List.fromList(const [255]);
 
-/// Creates the framework-owned `Migrate` instruction: it runs the program's
-/// on-demand account migrations on their own, so the payer authorizes exactly
-/// the migration cost and the business instruction that follows sees current
-/// data. The intended flow around any instruction that failed with a
-/// migration version mismatch is catch -> migrate -> retry.
+/// Creates the framework `Migrate` instruction, which only validates. Lootbox
+/// never migrates data or moves lamports here, and it rejects stale accounts,
+/// so retrying after it cannot fix a migration version mismatch.
 ///
-/// Every migratable account is optional: omitted slots become program-address
-/// placeholders and trailing omitted slots are truncated, so a client sends
-/// only the accounts it needs to migrate. The `payer` funds rent deficits and
-/// must sign; omit it when no migration needs funding. `systemProgram`
-/// defaults to the system program, the only account the program accepts in
-/// that slot.
+/// Accounts are `[payer, systemProgram, ...accounts]`. Slot 0 is always the
+/// payer and slot 1 the system program; only the [accounts] tail may be in any
+/// order. Each tail entry must be a writable, program-owned Lootbox state
+/// account at the current schema version, listed once. Stale and unknown
+/// accounts are rejected.
+///
+/// No rent moves, so omit [payer] to send the program-address placeholder. A
+/// supplied payer must be a writable signer. [systemProgram] defaults to the
+/// system program, the only address accepted in slot 1. [maxSteps]
+/// (`1..=255`) is accepted but applies no steps.
 Instruction getMigrateInstruction({
   Address? programAddress,
   Address? payer,
   Address? systemProgram,
-  Address? lootboxState,
-  Address? vaultState,
-  Address? openingState,
-  Address? templateState,
-  Address? bundleState,
-  Address? templateOpeningState,
-  Address? resultReceiptState,
-  Address? prizePoolState,
-  Address? prizePoolItemState,
-  Address? exclusiveCollectionState,
-  Address? exclusiveAttachmentState,
-  Address? boxCurveState,
+  List<Address> accounts = const [],
+  int? maxSteps,
 }) {
   final resolvedProgram = programAddress ?? lootboxProgramProgramAddress;
-  final metas = <AccountMeta>[
-    AccountMeta(
-      address: payer ?? resolvedProgram,
-      role: payer == null ? AccountRole.readonly : AccountRole.writableSigner,
-    ),
-    AccountMeta(
-      address:
-          systemProgram ?? const Address('11111111111111111111111111111111'),
-      role: AccountRole.readonly,
-    ),
-    AccountMeta(
-      address: lootboxState ?? resolvedProgram,
-      role: lootboxState == null ? AccountRole.readonly : AccountRole.writable,
-    ),
-    AccountMeta(
-      address: vaultState ?? resolvedProgram,
-      role: vaultState == null ? AccountRole.readonly : AccountRole.writable,
-    ),
-    AccountMeta(
-      address: openingState ?? resolvedProgram,
-      role: openingState == null ? AccountRole.readonly : AccountRole.writable,
-    ),
-    AccountMeta(
-      address: templateState ?? resolvedProgram,
-      role: templateState == null ? AccountRole.readonly : AccountRole.writable,
-    ),
-    AccountMeta(
-      address: bundleState ?? resolvedProgram,
-      role: bundleState == null ? AccountRole.readonly : AccountRole.writable,
-    ),
-    AccountMeta(
-      address: templateOpeningState ?? resolvedProgram,
-      role: templateOpeningState == null
-          ? AccountRole.readonly
-          : AccountRole.writable,
-    ),
-    AccountMeta(
-      address: resultReceiptState ?? resolvedProgram,
-      role: resultReceiptState == null
-          ? AccountRole.readonly
-          : AccountRole.writable,
-    ),
-    AccountMeta(
-      address: prizePoolState ?? resolvedProgram,
-      role: prizePoolState == null
-          ? AccountRole.readonly
-          : AccountRole.writable,
-    ),
-    AccountMeta(
-      address: prizePoolItemState ?? resolvedProgram,
-      role: prizePoolItemState == null
-          ? AccountRole.readonly
-          : AccountRole.writable,
-    ),
-    AccountMeta(
-      address: exclusiveCollectionState ?? resolvedProgram,
-      role: exclusiveCollectionState == null
-          ? AccountRole.readonly
-          : AccountRole.writable,
-    ),
-    AccountMeta(
-      address: exclusiveAttachmentState ?? resolvedProgram,
-      role: exclusiveAttachmentState == null
-          ? AccountRole.readonly
-          : AccountRole.writable,
-    ),
-    AccountMeta(
-      address: boxCurveState ?? resolvedProgram,
-      role: boxCurveState == null ? AccountRole.readonly : AccountRole.writable,
-    ),
-  ];
-  final provided = <Address?>[
-    lootboxState,
-    vaultState,
-    openingState,
-    templateState,
-    bundleState,
-    templateOpeningState,
-    resultReceiptState,
-    prizePoolState,
-    prizePoolItemState,
-    exclusiveCollectionState,
-    exclusiveAttachmentState,
-    boxCurveState,
-  ];
-  var last = -1;
-  for (var index = 0; index < provided.length; index++) {
-    if (provided[index] != null) {
-      last = index;
+  final discriminator = getMigrateDiscriminatorBytes();
+  final Uint8List data;
+  if (maxSteps == null) {
+    data = discriminator;
+  } else {
+    if (maxSteps < 1 || maxSteps > 255) {
+      throw RangeError.range(maxSteps, 1, 255, 'maxSteps');
     }
+    data = Uint8List(discriminator.length + 1)
+      ..setAll(0, discriminator)
+      ..[discriminator.length] = maxSteps;
   }
   return Instruction(
     programAddress: resolvedProgram,
-    accounts: metas.sublist(0, 2 + last + 1),
-    data: getMigrateDiscriminatorBytes(),
+    accounts: <AccountMeta>[
+      AccountMeta(
+        address: payer ?? resolvedProgram,
+        role: payer == null ? AccountRole.readonly : AccountRole.writableSigner,
+      ),
+      AccountMeta(
+        address:
+            systemProgram ?? const Address('11111111111111111111111111111111'),
+        role: AccountRole.readonly,
+      ),
+      for (final account in accounts)
+        AccountMeta(address: account, role: AccountRole.writable),
+    ],
+    data: data,
   );
 }

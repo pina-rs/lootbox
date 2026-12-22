@@ -1,0 +1,3568 @@
+{
+	"abiVersion": "0.21",
+	"programId": "LootKCMiRgk7jcfJiydzgdjEu4WkPce3WdPwepB8J2E",
+	"versionType": "u8",
+	"contracts": {
+		"account:1:01": {
+			"rustName": "TemplateState",
+			"versions": [
+				{
+					"schema": {
+						"layout": "compact",
+						"fields": [
+							{
+								"name": "authority",
+								"rustType": "Address"
+							},
+							{
+								"name": "box_mint",
+								"rustType": "Address"
+							},
+							{
+								"name": "oracle_program",
+								"rustType": "Address"
+							},
+							{
+								"name": "oracle_queue",
+								"rustType": "Address"
+							},
+							{
+								"name": "id",
+								"rustType": "u64"
+							},
+							{
+								"name": "opens_at",
+								"rustType": "i64"
+							},
+							{
+								"name": "locked_at",
+								"rustType": "i64"
+							},
+							{
+								"name": "total_bundles",
+								"rustType": "u64"
+							},
+							{
+								"name": "total_minted",
+								"rustType": "u64"
+							},
+							{
+								"name": "remaining_bundles",
+								"rustType": "u64"
+							},
+							{
+								"name": "pending_openings",
+								"rustType": "u64"
+							},
+							{
+								"name": "next_request",
+								"rustType": "u64"
+							},
+							{
+								"name": "next_allocation",
+								"rustType": "u64"
+							},
+							{
+								"name": "revision",
+								"rustType": "u64"
+							},
+							{
+								"name": "manifest_accumulator",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "manifest_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "settlement_bounty_lamports",
+								"rustType": "u64"
+							},
+							{
+								"name": "result_receipt_rent_lamports",
+								"rustType": "u64"
+							},
+							{
+								"name": "remaining_result_receipts",
+								"rustType": "u64"
+							},
+							{
+								"name": "remaining_settlement_bounties",
+								"rustType": "u64"
+							},
+							{
+								"name": "name",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "uri",
+								"rustType": "[u8; 200]"
+							},
+							{
+								"name": "bundle_count",
+								"rustType": "u32"
+							},
+							{
+								"name": "status",
+								"rustType": "u8"
+							},
+							{
+								"name": "result_receipts_enabled",
+								"rustType": "bool"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							},
+							{
+								"name": "service_vault_bump",
+								"rustType": "u8"
+							},
+							{
+								"name": "remaining",
+								"rustType": "Vec<u64, 1024>"
+							}
+						]
+					}
+				}
+			]
+		},
+		"account:1:02": {
+			"rustName": "BundleState",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "template",
+								"rustType": "Address"
+							},
+							{
+								"name": "quantity",
+								"rustType": "u64"
+							},
+							{
+								"name": "rent_reserve",
+								"rustType": "u64"
+							},
+							{
+								"name": "mints",
+								"rustType": "[u8; 128]"
+							},
+							{
+								"name": "commitments",
+								"rustType": "[u8; 128]"
+							},
+							{
+								"name": "amounts",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "claimed",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "kinds",
+								"rustType": "[u8; 4]"
+							},
+							{
+								"name": "decimals",
+								"rustType": "[u8; 4]"
+							},
+							{
+								"name": "activated_revision",
+								"rustType": "u64"
+							},
+							{
+								"name": "index",
+								"rustType": "u32"
+							},
+							{
+								"name": "asset_count",
+								"rustType": "u8"
+							},
+							{
+								"name": "funded_assets",
+								"rustType": "u8"
+							},
+							{
+								"name": "reclaimed_mask",
+								"rustType": "u8"
+							},
+							{
+								"name": "status",
+								"rustType": "u8"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							}
+						]
+					}
+				}
+			]
+		},
+		"account:1:03": {
+			"rustName": "TemplateOpeningState",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "template",
+								"rustType": "Address"
+							},
+							{
+								"name": "box_authority",
+								"rustType": "Address"
+							},
+							{
+								"name": "beneficiary",
+								"rustType": "Address"
+							},
+							{
+								"name": "rent_refund",
+								"rustType": "Address"
+							},
+							{
+								"name": "consumer_program",
+								"rustType": "Address"
+							},
+							{
+								"name": "consumer_context",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "randomness",
+								"rustType": "Address"
+							},
+							{
+								"name": "sequence",
+								"rustType": "u64"
+							},
+							{
+								"name": "seed_slot",
+								"rustType": "u64"
+							},
+							{
+								"name": "entropy",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "treasury_revision",
+								"rustType": "u64"
+							},
+							{
+								"name": "eligible_bundle_count",
+								"rustType": "u32"
+							},
+							{
+								"name": "status",
+								"rustType": "u8"
+							},
+							{
+								"name": "selected_bundle",
+								"rustType": "u32"
+							},
+							{
+								"name": "selected_pool_item",
+								"rustType": "u32"
+							},
+							{
+								"name": "selected_pool_asset",
+								"rustType": "u8"
+							},
+							{
+								"name": "has_pool_assignment",
+								"rustType": "bool"
+							},
+							{
+								"name": "claimed_mask",
+								"rustType": "u8"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							}
+						]
+					}
+				}
+			]
+		},
+		"account:1:04": {
+			"rustName": "ResultReceiptState",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "template",
+								"rustType": "Address"
+							},
+							{
+								"name": "opening",
+								"rustType": "Address"
+							},
+							{
+								"name": "box_authority",
+								"rustType": "Address"
+							},
+							{
+								"name": "beneficiary",
+								"rustType": "Address"
+							},
+							{
+								"name": "consumer_program",
+								"rustType": "Address"
+							},
+							{
+								"name": "consumer_context",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "manifest_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "randomness",
+								"rustType": "Address"
+							},
+							{
+								"name": "sequence",
+								"rustType": "u64"
+							},
+							{
+								"name": "selected_bundle",
+								"rustType": "u32"
+							},
+							{
+								"name": "selected_pool_item",
+								"rustType": "u32"
+							},
+							{
+								"name": "selected_pool_asset",
+								"rustType": "u8"
+							},
+							{
+								"name": "has_pool_assignment",
+								"rustType": "bool"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							}
+						]
+					}
+				}
+			]
+		},
+		"account:1:05": {
+			"rustName": "PrizePoolState",
+			"versions": [
+				{
+					"schema": {
+						"layout": "compact",
+						"fields": [
+							{
+								"name": "authority",
+								"rustType": "Address"
+							},
+							{
+								"name": "bundle",
+								"rustType": "Address"
+							},
+							{
+								"name": "tree",
+								"rustType": "Address"
+							},
+							{
+								"name": "manifest_accumulator",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "quantity",
+								"rustType": "u64"
+							},
+							{
+								"name": "version",
+								"rustType": "u64"
+							},
+							{
+								"name": "deposit_cursor",
+								"rustType": "u32"
+							},
+							{
+								"name": "assigned_count",
+								"rustType": "u32"
+							},
+							{
+								"name": "claimed_count",
+								"rustType": "u32"
+							},
+							{
+								"name": "reclaimed_count",
+								"rustType": "u32"
+							},
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							},
+							{
+								"name": "status",
+								"rustType": "u8"
+							},
+							{
+								"name": "has_prepared_item",
+								"rustType": "bool"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							},
+							{
+								"name": "unavailable",
+								"rustType": "Vec<u8, 512>"
+							}
+						]
+					}
+				}
+			]
+		},
+		"account:1:06": {
+			"rustName": "PrizePoolItemState",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "pool",
+								"rustType": "Address"
+							},
+							{
+								"name": "asset",
+								"rustType": "Address"
+							},
+							{
+								"name": "data_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "creator_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "semantic_metadata_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "previous_manifest_accumulator",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "nonce",
+								"rustType": "u64"
+							},
+							{
+								"name": "tree_index",
+								"rustType": "u32"
+							},
+							{
+								"name": "pool_index",
+								"rustType": "u32"
+							},
+							{
+								"name": "status",
+								"rustType": "u8"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							}
+						]
+					}
+				}
+			]
+		},
+		"account:1:07": {
+			"rustName": "ExclusiveCollectionState",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "admin",
+								"rustType": "Address"
+							},
+							{
+								"name": "core_collection",
+								"rustType": "Address"
+							},
+							{
+								"name": "active_tree",
+								"rustType": "Address"
+							},
+							{
+								"name": "layers_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "collection_id",
+								"rustType": "u64"
+							},
+							{
+								"name": "minted",
+								"rustType": "u64"
+							},
+							{
+								"name": "attach_opens_at",
+								"rustType": "i64"
+							},
+							{
+								"name": "attach_closes_at",
+								"rustType": "i64"
+							},
+							{
+								"name": "tree_count",
+								"rustType": "u32"
+							},
+							{
+								"name": "trait_counts",
+								"rustType": "[u8; 12]"
+							},
+							{
+								"name": "weights",
+								"rustType": "[u8; 3072]"
+							},
+							{
+								"name": "name_prefix",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "symbol",
+								"rustType": "[u8; 10]"
+							},
+							{
+								"name": "base_uri",
+								"rustType": "[u8; 128]"
+							},
+							{
+								"name": "layer_count",
+								"rustType": "u8"
+							},
+							{
+								"name": "status",
+								"rustType": "u8"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							}
+						]
+					}
+				}
+			]
+		},
+		"account:1:08": {
+			"rustName": "ExclusiveAttachmentState",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "template",
+								"rustType": "Address"
+							},
+							{
+								"name": "bundle",
+								"rustType": "Address"
+							},
+							{
+								"name": "collection",
+								"rustType": "Address"
+							},
+							{
+								"name": "layers_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "quantity",
+								"rustType": "u64"
+							},
+							{
+								"name": "minted",
+								"rustType": "u64"
+							},
+							{
+								"name": "mint_fee_lamports",
+								"rustType": "u64"
+							},
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							},
+							{
+								"name": "fee_vault_bump",
+								"rustType": "u8"
+							}
+						]
+					}
+				}
+			]
+		},
+		"account:1:09": {
+			"rustName": "BoxCurveState",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "template",
+								"rustType": "Address"
+							},
+							{
+								"name": "box_mint",
+								"rustType": "Address"
+							},
+							{
+								"name": "authority",
+								"rustType": "Address"
+							},
+							{
+								"name": "inventory",
+								"rustType": "u64"
+							},
+							{
+								"name": "sold",
+								"rustType": "u64"
+							},
+							{
+								"name": "start_price",
+								"rustType": "u64"
+							},
+							{
+								"name": "price_step",
+								"rustType": "u64"
+							},
+							{
+								"name": "reserve",
+								"rustType": "u64"
+							},
+							{
+								"name": "closes_at",
+								"rustType": "i64"
+							},
+							{
+								"name": "sold_out_at",
+								"rustType": "i64"
+							},
+							{
+								"name": "fee_bps",
+								"rustType": "u16"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							}
+						]
+					}
+				}
+			]
+		},
+		"event:1:01": {
+			"rustName": "ExclusiveNftMintedEvent",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "template",
+								"rustType": "Address"
+							},
+							{
+								"name": "opening",
+								"rustType": "Address"
+							},
+							{
+								"name": "collection",
+								"rustType": "Address"
+							},
+							{
+								"name": "attachment",
+								"rustType": "Address"
+							},
+							{
+								"name": "beneficiary",
+								"rustType": "Address"
+							},
+							{
+								"name": "asset",
+								"rustType": "Address"
+							},
+							{
+								"name": "seed",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "serial",
+								"rustType": "u64"
+							},
+							{
+								"name": "traits",
+								"rustType": "[u8; 12]"
+							},
+							{
+								"name": "layer_count",
+								"rustType": "u8"
+							}
+						]
+					}
+				}
+			]
+		},
+		"event:1:02": {
+			"rustName": "BoxCurveTradedEvent",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "curve",
+								"rustType": "Address"
+							},
+							{
+								"name": "trader",
+								"rustType": "Address"
+							},
+							{
+								"name": "count",
+								"rustType": "u64"
+							},
+							{
+								"name": "lamports",
+								"rustType": "u64"
+							},
+							{
+								"name": "fee",
+								"rustType": "u64"
+							},
+							{
+								"name": "sold_after",
+								"rustType": "u64"
+							},
+							{
+								"name": "side",
+								"rustType": "u8"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:00": {
+			"rustName": "CreateTemplateInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "id",
+								"rustType": "u64"
+							},
+							{
+								"name": "opens_at",
+								"rustType": "i64"
+							},
+							{
+								"name": "oracle_program",
+								"rustType": "Address"
+							},
+							{
+								"name": "oracle_queue",
+								"rustType": "Address"
+							},
+							{
+								"name": "name",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "uri",
+								"rustType": "[u8; 200]"
+							},
+							{
+								"name": "settlement_bounty_lamports",
+								"rustType": "u64"
+							},
+							{
+								"name": "result_receipts_enabled",
+								"rustType": "bool"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template",
+								"writable": true,
+								"pda": "template"
+							},
+							{
+								"name": "box_mint"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							},
+							{
+								"name": "box_token_program",
+								"defaultValue": "publicKey:TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:01": {
+			"rustName": "AddBundleInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "quantity",
+								"rustType": "u64"
+							},
+							{
+								"name": "asset_count",
+								"rustType": "u8"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template",
+								"writable": true
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:02": {
+			"rustName": "FundSolPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "lamports_per_win",
+								"rustType": "u64"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template",
+								"writable": true
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:03": {
+			"rustName": "FundTokenPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "amount_per_win",
+								"rustType": "u64"
+							},
+							{
+								"name": "is_nft",
+								"rustType": "bool"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"signer": true
+							},
+							{
+								"name": "template",
+								"writable": true
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "mint"
+							},
+							{
+								"name": "source",
+								"writable": true
+							},
+							{
+								"name": "escrow",
+								"writable": true
+							},
+							{
+								"name": "token_program",
+								"defaultValue": "publicKey:TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:04": {
+			"rustName": "SealTemplateInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": []
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"signer": true
+							},
+							{
+								"name": "template",
+								"writable": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:05": {
+			"rustName": "MintTemplateBoxesInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "amount",
+								"rustType": "u64"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"signer": true
+							},
+							{
+								"name": "template",
+								"writable": true
+							},
+							{
+								"name": "box_mint",
+								"writable": true
+							},
+							{
+								"name": "recipient_box_account",
+								"writable": true
+							},
+							{
+								"name": "box_token_program"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:06": {
+			"rustName": "RequestTemplateOpenInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "recent_slot",
+								"rustType": "u64"
+							},
+							{
+								"name": "beneficiary",
+								"rustType": "Address"
+							},
+							{
+								"name": "consumer_program",
+								"rustType": "Address"
+							},
+							{
+								"name": "consumer_context",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "box_authority",
+								"signer": true
+							},
+							{
+								"name": "payer",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template",
+								"writable": true
+							},
+							{
+								"name": "box_mint",
+								"writable": true
+							},
+							{
+								"name": "box_account",
+								"writable": true
+							},
+							{
+								"name": "opening",
+								"writable": true,
+								"pda": "template_opening"
+							},
+							{
+								"name": "randomness",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "reward_escrow",
+								"writable": true
+							},
+							{
+								"name": "oracle_queue",
+								"writable": true
+							},
+							{
+								"name": "oracle",
+								"writable": true
+							},
+							{
+								"name": "recent_slot_hashes"
+							},
+							{
+								"name": "oracle_program"
+							},
+							{
+								"name": "oracle_program_state"
+							},
+							{
+								"name": "oracle_lut_signer"
+							},
+							{
+								"name": "oracle_lut",
+								"writable": true
+							},
+							{
+								"name": "associated_token_program",
+								"defaultValue": "publicKey:ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+							},
+							{
+								"name": "wrapped_sol_mint"
+							},
+							{
+								"name": "address_lookup_table_program"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							},
+							{
+								"name": "box_token_program",
+								"defaultValue": "publicKey:TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+							},
+							{
+								"name": "token_program",
+								"defaultValue": "publicKey:TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:07": {
+			"rustName": "FulfillTemplateOpenInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "signature",
+								"rustType": "[u8; 64]"
+							},
+							{
+								"name": "recovery_id",
+								"rustType": "u8"
+							},
+							{
+								"name": "value",
+								"rustType": "[u8; 32]"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "payer",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template",
+								"writable": true
+							},
+							{
+								"name": "service_vault",
+								"writable": true,
+								"pda": "service_vault"
+							},
+							{
+								"name": "opening",
+								"writable": true,
+								"pda": "template_opening"
+							},
+							{
+								"name": "randomness",
+								"writable": true
+							},
+							{
+								"name": "oracle_queue"
+							},
+							{
+								"name": "oracle"
+							},
+							{
+								"name": "oracle_stats",
+								"writable": true
+							},
+							{
+								"name": "recent_slot_hashes"
+							},
+							{
+								"name": "oracle_program"
+							},
+							{
+								"name": "reward_escrow",
+								"writable": true
+							},
+							{
+								"name": "oracle_program_state"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							},
+							{
+								"name": "token_program",
+								"defaultValue": "publicKey:TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+							},
+							{
+								"name": "wrapped_sol_mint"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:08": {
+			"rustName": "AllocateTemplateOpenInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "result_receipt_bump",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "template",
+								"writable": true
+							},
+							{
+								"name": "opening",
+								"writable": true,
+								"pda": "template_opening"
+							},
+							{
+								"name": "bundle"
+							},
+							{
+								"name": "service_vault",
+								"writable": true
+							},
+							{
+								"name": "result_receipt",
+								"writable": true
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:09": {
+			"rustName": "ClaimSolPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "template"
+							},
+							{
+								"name": "opening",
+								"writable": true,
+								"pda": "template_opening"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "recipient",
+								"writable": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:0a": {
+			"rustName": "ClaimTokenPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "template"
+							},
+							{
+								"name": "opening",
+								"writable": true,
+								"pda": "template_opening"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "recipient"
+							},
+							{
+								"name": "mint"
+							},
+							{
+								"name": "escrow",
+								"writable": true
+							},
+							{
+								"name": "destination",
+								"writable": true
+							},
+							{
+								"name": "token_program",
+								"defaultValue": "publicKey:TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:0b": {
+			"rustName": "RetireTemplateInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": []
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"signer": true
+							},
+							{
+								"name": "template",
+								"writable": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:0c": {
+			"rustName": "ReclaimSolPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "box_mint"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:0d": {
+			"rustName": "ReclaimTokenPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "box_mint"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "mint"
+							},
+							{
+								"name": "escrow",
+								"writable": true
+							},
+							{
+								"name": "destination",
+								"writable": true
+							},
+							{
+								"name": "token_program",
+								"defaultValue": "publicKey:TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:0e": {
+			"rustName": "CloseTemplateOpeningInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": []
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "rent_refund",
+								"writable": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "opening",
+								"writable": true,
+								"pda": "template_opening"
+							},
+							{
+								"name": "randomness",
+								"writable": true
+							},
+							{
+								"name": "reward_escrow",
+								"writable": true
+							},
+							{
+								"name": "oracle_program"
+							},
+							{
+								"name": "oracle_program_state"
+							},
+							{
+								"name": "oracle_lut",
+								"writable": true
+							},
+							{
+								"name": "oracle_lut_signer"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							},
+							{
+								"name": "token_program",
+								"defaultValue": "publicKey:TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+							},
+							{
+								"name": "wrapped_sol_mint"
+							},
+							{
+								"name": "address_lookup_table_program"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:0f": {
+			"rustName": "ActivateBundleInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": []
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template",
+								"writable": true
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:10": {
+			"rustName": "CancelBundleInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": []
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:11": {
+			"rustName": "FundCoreAssetPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": []
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "asset",
+								"writable": true
+							},
+							{
+								"name": "collection"
+							},
+							{
+								"name": "core_program"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							},
+							{
+								"name": "log_wrapper"
+							},
+							{
+								"name": "plugin_accounts"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:12": {
+			"rustName": "ClaimCoreAssetPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "payer",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "opening",
+								"writable": true,
+								"pda": "template_opening"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "recipient"
+							},
+							{
+								"name": "asset",
+								"writable": true
+							},
+							{
+								"name": "collection"
+							},
+							{
+								"name": "core_program"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							},
+							{
+								"name": "log_wrapper"
+							},
+							{
+								"name": "plugin_accounts"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:13": {
+			"rustName": "ReclaimCoreAssetPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "box_mint"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "asset",
+								"writable": true
+							},
+							{
+								"name": "collection"
+							},
+							{
+								"name": "core_program"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							},
+							{
+								"name": "log_wrapper"
+							},
+							{
+								"name": "plugin_accounts"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:14": {
+			"rustName": "FundCompressedNftPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "root",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "data_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "creator_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "nonce",
+								"rustType": "u64"
+							},
+							{
+								"name": "index",
+								"rustType": "u32"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "tree_config"
+							},
+							{
+								"name": "merkle_tree",
+								"writable": true
+							},
+							{
+								"name": "bubblegum_program"
+							},
+							{
+								"name": "log_wrapper"
+							},
+							{
+								"name": "compression_program"
+							},
+							{
+								"name": "system_program"
+							},
+							{
+								"name": "proof_accounts"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:15": {
+			"rustName": "ClaimCompressedNftPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							},
+							{
+								"name": "root",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "data_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "creator_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "nonce",
+								"rustType": "u64"
+							},
+							{
+								"name": "index",
+								"rustType": "u32"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "template"
+							},
+							{
+								"name": "opening",
+								"writable": true,
+								"pda": "template_opening"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "recipient"
+							},
+							{
+								"name": "tree_config"
+							},
+							{
+								"name": "merkle_tree",
+								"writable": true
+							},
+							{
+								"name": "bubblegum_program"
+							},
+							{
+								"name": "log_wrapper"
+							},
+							{
+								"name": "compression_program"
+							},
+							{
+								"name": "system_program"
+							},
+							{
+								"name": "proof_accounts"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:16": {
+			"rustName": "ReclaimCompressedNftPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							},
+							{
+								"name": "root",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "data_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "creator_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "nonce",
+								"rustType": "u64"
+							},
+							{
+								"name": "index",
+								"rustType": "u32"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "box_mint"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "tree_config"
+							},
+							{
+								"name": "merkle_tree",
+								"writable": true
+							},
+							{
+								"name": "bubblegum_program"
+							},
+							{
+								"name": "log_wrapper"
+							},
+							{
+								"name": "compression_program"
+							},
+							{
+								"name": "system_program"
+							},
+							{
+								"name": "proof_accounts"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:17": {
+			"rustName": "ForfeitTemplateOpenInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": []
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "caller",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "beneficiary",
+								"writable": true
+							},
+							{
+								"name": "template",
+								"writable": true
+							},
+							{
+								"name": "service_vault",
+								"writable": true,
+								"pda": "service_vault"
+							},
+							{
+								"name": "opening",
+								"writable": true,
+								"pda": "template_opening"
+							},
+							{
+								"name": "randomness"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:18": {
+			"rustName": "LockTreasuryInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "service_vault_bump",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template",
+								"writable": true
+							},
+							{
+								"name": "box_mint",
+								"writable": true
+							},
+							{
+								"name": "bundle",
+								"pda": "bundle"
+							},
+							{
+								"name": "service_vault",
+								"writable": true
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							},
+							{
+								"name": "box_token_program",
+								"defaultValue": "publicKey:TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:19": {
+			"rustName": "CloseServiceVaultInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": []
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "box_mint"
+							},
+							{
+								"name": "service_vault",
+								"writable": true,
+								"pda": "service_vault"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:1a": {
+			"rustName": "FundQuoteSolPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "lamports_per_win",
+								"rustType": "u64"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template",
+								"writable": true
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:1b": {
+			"rustName": "FundQuoteTokenPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "amount_per_win",
+								"rustType": "u64"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"signer": true
+							},
+							{
+								"name": "template",
+								"writable": true
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "mint"
+							},
+							{
+								"name": "source",
+								"writable": true
+							},
+							{
+								"name": "escrow",
+								"writable": true
+							},
+							{
+								"name": "token_program",
+								"defaultValue": "publicKey:TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:1c": {
+			"rustName": "FundMintPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": []
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"signer": true
+							},
+							{
+								"name": "template",
+								"writable": true
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "mint",
+								"writable": true
+							},
+							{
+								"name": "token_program",
+								"defaultValue": "publicKey:TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:1d": {
+			"rustName": "ClaimMintPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "template"
+							},
+							{
+								"name": "opening",
+								"writable": true,
+								"pda": "template_opening"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "recipient"
+							},
+							{
+								"name": "mint",
+								"writable": true
+							},
+							{
+								"name": "destination",
+								"writable": true
+							},
+							{
+								"name": "token_program",
+								"defaultValue": "publicKey:TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:1e": {
+			"rustName": "ReclaimMintPrizeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "box_mint"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "mint",
+								"writable": true
+							},
+							{
+								"name": "token_program",
+								"defaultValue": "publicKey:TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:1f": {
+			"rustName": "CreatePrizePoolInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "prize_pool",
+								"writable": true,
+								"pda": "prize_pool"
+							},
+							{
+								"name": "merkle_tree"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:20": {
+			"rustName": "DepositPrizePoolItemInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "root",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "data_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "creator_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "nonce",
+								"rustType": "u64"
+							},
+							{
+								"name": "index",
+								"rustType": "u32"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "bundle",
+								"pda": "bundle"
+							},
+							{
+								"name": "prize_pool",
+								"writable": true
+							},
+							{
+								"name": "prize_pool_item",
+								"writable": true,
+								"pda": "prize_pool_item"
+							},
+							{
+								"name": "tree_config"
+							},
+							{
+								"name": "merkle_tree",
+								"writable": true
+							},
+							{
+								"name": "bubblegum_program"
+							},
+							{
+								"name": "log_wrapper"
+							},
+							{
+								"name": "compression_program"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							},
+							{
+								"name": "proof_accounts"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:21": {
+			"rustName": "SealPrizePoolInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": []
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "prize_pool",
+								"writable": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:22": {
+			"rustName": "AllocatePrizePoolOpenInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "result_receipt_bump",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "template",
+								"writable": true
+							},
+							{
+								"name": "opening",
+								"writable": true,
+								"pda": "template_opening"
+							},
+							{
+								"name": "bundle"
+							},
+							{
+								"name": "prize_pool",
+								"writable": true
+							},
+							{
+								"name": "service_vault",
+								"writable": true
+							},
+							{
+								"name": "result_receipt",
+								"writable": true
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:23": {
+			"rustName": "ClaimPrizePoolItemInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							},
+							{
+								"name": "root",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "data_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "creator_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "nonce",
+								"rustType": "u64"
+							},
+							{
+								"name": "index",
+								"rustType": "u32"
+							},
+							{
+								"name": "metadata",
+								"rustType": "Vec<u8, 512>"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "template"
+							},
+							{
+								"name": "opening",
+								"writable": true,
+								"pda": "template_opening"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "prize_pool",
+								"writable": true
+							},
+							{
+								"name": "prize_pool_item",
+								"writable": true,
+								"pda": "prize_pool_item"
+							},
+							{
+								"name": "recipient"
+							},
+							{
+								"name": "rent_refund",
+								"writable": true
+							},
+							{
+								"name": "tree_config"
+							},
+							{
+								"name": "merkle_tree",
+								"writable": true
+							},
+							{
+								"name": "bubblegum_program"
+							},
+							{
+								"name": "log_wrapper"
+							},
+							{
+								"name": "compression_program"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							},
+							{
+								"name": "proof_accounts"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:24": {
+			"rustName": "ReclaimPrizePoolItemInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "pool_index",
+								"rustType": "u32"
+							},
+							{
+								"name": "root",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "data_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "creator_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "nonce",
+								"rustType": "u64"
+							},
+							{
+								"name": "index",
+								"rustType": "u32"
+							},
+							{
+								"name": "metadata",
+								"rustType": "Vec<u8, 512>"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "box_mint"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "prize_pool",
+								"writable": true
+							},
+							{
+								"name": "prize_pool_item",
+								"writable": true,
+								"pda": "prize_pool_item"
+							},
+							{
+								"name": "tree_config"
+							},
+							{
+								"name": "merkle_tree",
+								"writable": true
+							},
+							{
+								"name": "bubblegum_program"
+							},
+							{
+								"name": "log_wrapper"
+							},
+							{
+								"name": "compression_program"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							},
+							{
+								"name": "proof_accounts"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:25": {
+			"rustName": "ClosePrizePoolInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": []
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "prize_pool",
+								"writable": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:26": {
+			"rustName": "PreparePrizePoolItemInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "item_bump",
+								"rustType": "u8"
+							},
+							{
+								"name": "data_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "creator_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "nonce",
+								"rustType": "u64"
+							},
+							{
+								"name": "index",
+								"rustType": "u32"
+							},
+							{
+								"name": "metadata",
+								"rustType": "Vec<u8, 512>"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "bundle",
+								"pda": "bundle"
+							},
+							{
+								"name": "prize_pool",
+								"writable": true
+							},
+							{
+								"name": "prize_pool_item",
+								"writable": true,
+								"pda": "prize_pool_item"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:27": {
+			"rustName": "CancelPrizePoolItemInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": []
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "bundle",
+								"pda": "bundle"
+							},
+							{
+								"name": "prize_pool",
+								"writable": true
+							},
+							{
+								"name": "prize_pool_item",
+								"writable": true,
+								"pda": "prize_pool_item"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:28": {
+			"rustName": "CreateExclusiveCollectionInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "collection_id",
+								"rustType": "u64"
+							},
+							{
+								"name": "attach_opens_at",
+								"rustType": "i64"
+							},
+							{
+								"name": "attach_closes_at",
+								"rustType": "i64"
+							},
+							{
+								"name": "layer_count",
+								"rustType": "u8"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							},
+							{
+								"name": "name_prefix",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "symbol",
+								"rustType": "[u8; 10]"
+							},
+							{
+								"name": "base_uri",
+								"rustType": "[u8; 128]"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "admin",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "exclusive_collection",
+								"writable": true,
+								"pda": "exclusive_collection"
+							},
+							{
+								"name": "core_collection",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "core_program"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:29": {
+			"rustName": "SetExclusiveLayerInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "layer_index",
+								"rustType": "u8"
+							},
+							{
+								"name": "trait_count",
+								"rustType": "u8"
+							},
+							{
+								"name": "weights",
+								"rustType": "[u8; 256]"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "admin",
+								"signer": true
+							},
+							{
+								"name": "exclusive_collection",
+								"writable": true,
+								"pda": "exclusive_collection"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:2a": {
+			"rustName": "AppendExclusiveTreeInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "max_depth",
+								"rustType": "u8"
+							},
+							{
+								"name": "max_buffer_size",
+								"rustType": "u32"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "admin",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "exclusive_collection",
+								"writable": true,
+								"pda": "exclusive_collection"
+							},
+							{
+								"name": "tree_config",
+								"writable": true
+							},
+							{
+								"name": "merkle_tree",
+								"writable": true
+							},
+							{
+								"name": "bubblegum_program"
+							},
+							{
+								"name": "log_wrapper"
+							},
+							{
+								"name": "compression_program"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:2b": {
+			"rustName": "PublishExclusiveCollectionInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": []
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "admin",
+								"signer": true
+							},
+							{
+								"name": "exclusive_collection",
+								"writable": true,
+								"pda": "exclusive_collection"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:2c": {
+			"rustName": "AttachExclusiveNftInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							},
+							{
+								"name": "fee_vault_bump",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "exclusive_collection",
+								"pda": "exclusive_collection"
+							},
+							{
+								"name": "exclusive_attachment",
+								"writable": true,
+								"pda": "exclusive_attachment"
+							},
+							{
+								"name": "fee_vault",
+								"writable": true
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:2d": {
+			"rustName": "ClaimExclusiveNftInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "template"
+							},
+							{
+								"name": "opening",
+								"writable": true,
+								"pda": "template_opening"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "exclusive_attachment",
+								"writable": true,
+								"pda": "exclusive_attachment"
+							},
+							{
+								"name": "fee_vault",
+								"writable": true,
+								"pda": "fee_vault"
+							},
+							{
+								"name": "exclusive_collection",
+								"writable": true,
+								"pda": "exclusive_collection"
+							},
+							{
+								"name": "recipient"
+							},
+							{
+								"name": "tree_config",
+								"writable": true
+							},
+							{
+								"name": "merkle_tree",
+								"writable": true
+							},
+							{
+								"name": "core_collection",
+								"writable": true
+							},
+							{
+								"name": "core_cpi_signer"
+							},
+							{
+								"name": "bubblegum_program"
+							},
+							{
+								"name": "core_program"
+							},
+							{
+								"name": "log_wrapper"
+							},
+							{
+								"name": "compression_program"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:2e": {
+			"rustName": "ReclaimExclusiveFeesInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "box_mint"
+							},
+							{
+								"name": "bundle",
+								"writable": true,
+								"pda": "bundle"
+							},
+							{
+								"name": "exclusive_attachment",
+								"writable": true,
+								"pda": "exclusive_attachment"
+							},
+							{
+								"name": "fee_vault",
+								"writable": true,
+								"pda": "fee_vault"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:2f": {
+			"rustName": "OpenBoxCurveInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "inventory",
+								"rustType": "u64"
+							},
+							{
+								"name": "start_price",
+								"rustType": "u64"
+							},
+							{
+								"name": "price_step",
+								"rustType": "u64"
+							},
+							{
+								"name": "fee_bps",
+								"rustType": "u16"
+							},
+							{
+								"name": "bump",
+								"rustType": "u8"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "box_mint"
+							},
+							{
+								"name": "source_box_account",
+								"writable": true
+							},
+							{
+								"name": "box_curve",
+								"writable": true,
+								"pda": "box_curve"
+							},
+							{
+								"name": "curve_box_account",
+								"writable": true
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							},
+							{
+								"name": "box_token_program",
+								"defaultValue": "publicKey:TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:30": {
+			"rustName": "BuyCurveBoxesInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "count",
+								"rustType": "u64"
+							},
+							{
+								"name": "max_lamports",
+								"rustType": "u64"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "buyer",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "box_curve",
+								"writable": true,
+								"pda": "box_curve"
+							},
+							{
+								"name": "box_mint"
+							},
+							{
+								"name": "curve_box_account",
+								"writable": true
+							},
+							{
+								"name": "destination_box_account",
+								"writable": true
+							},
+							{
+								"name": "authority",
+								"writable": true
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							},
+							{
+								"name": "box_token_program",
+								"defaultValue": "publicKey:TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:31": {
+			"rustName": "SellCurveBoxesInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "count",
+								"rustType": "u64"
+							},
+							{
+								"name": "min_lamports",
+								"rustType": "u64"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "seller",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "box_curve",
+								"writable": true,
+								"pda": "box_curve"
+							},
+							{
+								"name": "box_mint"
+							},
+							{
+								"name": "source_box_account",
+								"writable": true
+							},
+							{
+								"name": "curve_box_account",
+								"writable": true
+							},
+							{
+								"name": "authority",
+								"writable": true
+							},
+							{
+								"name": "box_token_program",
+								"defaultValue": "publicKey:TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:32": {
+			"rustName": "CloseBoxCurveInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": []
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "authority",
+								"writable": true,
+								"signer": true
+							},
+							{
+								"name": "template"
+							},
+							{
+								"name": "box_curve",
+								"writable": true,
+								"pda": "box_curve"
+							},
+							{
+								"name": "box_mint"
+							},
+							{
+								"name": "curve_box_account",
+								"writable": true
+							},
+							{
+								"name": "destination_box_account",
+								"writable": true
+							},
+							{
+								"name": "box_token_program",
+								"defaultValue": "publicKey:TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+							}
+						]
+					}
+				}
+			]
+		},
+		"instruction:1:33": {
+			"rustName": "ClaimStrandedPrizePoolItemInstruction",
+			"versions": [
+				{
+					"schema": {
+						"layout": "fixed",
+						"fields": [
+							{
+								"name": "asset_index",
+								"rustType": "u8"
+							},
+							{
+								"name": "root",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "data_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "creator_hash",
+								"rustType": "[u8; 32]"
+							},
+							{
+								"name": "nonce",
+								"rustType": "u64"
+							},
+							{
+								"name": "index",
+								"rustType": "u32"
+							},
+							{
+								"name": "metadata",
+								"rustType": "Vec<u8, 512>"
+							}
+						]
+					},
+					"process": {
+						"accounts": [
+							{
+								"name": "template"
+							},
+							{
+								"name": "opening",
+								"writable": true
+							},
+							{
+								"name": "bundle",
+								"writable": true
+							},
+							{
+								"name": "prize_pool"
+							},
+							{
+								"name": "prize_pool_item",
+								"writable": true
+							},
+							{
+								"name": "recipient"
+							},
+							{
+								"name": "rent_refund",
+								"writable": true
+							},
+							{
+								"name": "tree_config"
+							},
+							{
+								"name": "merkle_tree",
+								"writable": true
+							},
+							{
+								"name": "bubblegum_program"
+							},
+							{
+								"name": "log_wrapper"
+							},
+							{
+								"name": "compression_program"
+							},
+							{
+								"name": "system_program",
+								"defaultValue": "publicKey:11111111111111111111111111111111"
+							},
+							{
+								"name": "proof_accounts"
+							}
+						]
+					}
+				}
+			]
+		}
+	}
+}

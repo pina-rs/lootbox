@@ -94,14 +94,6 @@ pub struct ReclaimPrizePoolItem<'account, 'argument> {
 	/// Required privileges: read-only.
 	pub system_program: &'account AccountView,
 
-	/// CPI account `proofAccounts`.
-	/// Merkle proof nodes in leaf-to-root order.
-	///
-	/// Passed as zero through 16 readonly remaining accounts; the tree's canopy
-	/// supplies the rest of the path.
-	/// Required privileges: read-only.
-	pub proof_accounts: &'account AccountView,
-
 	/// Instruction arguments encoded and sent as CPI data for `reclaim_prize_pool_item`.
 	pub ix: ReclaimPrizePoolItemIx<'argument>,
 }
@@ -178,7 +170,7 @@ impl<'account, 'argument> ReclaimPrizePoolItem<'account, 'argument> {
 		program: &ProgramAccount<'_>,
 		signers: &[Signer<'_, '_>],
 	) -> ProgramResult {
-		let accounts: [CpiHandle<'_>; 13] = [
+		let accounts: [CpiHandle<'_>; 12] = [
 			CpiHandle::writable_signer(self.authority)?,
 			CpiHandle::readonly(self.template),
 			CpiHandle::readonly(self.box_mint),
@@ -191,7 +183,6 @@ impl<'account, 'argument> ReclaimPrizePoolItem<'account, 'argument> {
 			CpiHandle::readonly(self.log_wrapper),
 			CpiHandle::readonly(self.compression_program),
 			CpiHandle::readonly(self.system_program),
-			CpiHandle::readonly(self.proof_accounts),
 		];
 		let data = self.ix.to_bytes()?;
 		let context = CpiContext::new(*program, accounts);

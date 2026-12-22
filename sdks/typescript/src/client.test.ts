@@ -1,10 +1,15 @@
 import {
+	CLAIM_CORE_ASSET_PRIZE_DISCRIMINATOR,
+	FUND_CORE_ASSET_PRIZE_DISCRIMINATOR,
+	getBundleStateEncoder,
 	getResultReceiptStateEncoder,
 	getTemplateOpeningStateDecoder,
 	getTemplateOpeningStateEncoder,
 	getTemplateStateDecoder,
 	getTemplateStateEncoder,
+	LOOTBOX_PROGRAM_PROGRAM_ADDRESS,
 	MAX_BUBBLEGUM_PROOF_ACCOUNTS,
+	RECLAIM_CORE_ASSET_PRIZE_DISCRIMINATOR,
 	REQUEST_TEMPLATE_OPEN_DISCRIMINATOR,
 	withBubblegumProofAccounts,
 } from "@pina-rs/lootbox-program-client";
@@ -40,8 +45,10 @@ import {
 	bundleAssets,
 	composeWinnerRoutedSolQuoteClaim,
 	composeWinnerRoutedTokenQuoteClaim,
+	CORE_PROGRAM,
 	LootboxClient,
 	type LootboxRpc,
+	NOOP_PROGRAM,
 	partitionPrizeDeliveryInstructions,
 	prizePoolCommitment,
 	prizePoolManifestAccumulator,
@@ -49,6 +56,7 @@ import {
 	rentExemptionLamports,
 	validateCompressedNftIdentity,
 } from "./client.js";
+import { type PrizeAsset } from "./templates.js";
 
 const payer = address("LootKCMiRgk7jcfJiydzgdjEu4WkPce3WdPwepB8J2E");
 
@@ -148,16 +156,17 @@ describe("chain prize decoding", () => {
 		})).rejects.toThrow(/protocol limit/);
 	});
 
-	it("expands generated Bubblegum proof placeholders and enforces the cap", () => {
+	it("appends Bubblegum proof accounts and enforces the cap", () => {
 		const base = instructionWithAccounts(0, 2);
 		const empty = withBubblegumProofAccounts(base, []);
-		expect(empty.accounts).toHaveLength(1);
+		expect(empty.accounts).toEqual(base.accounts);
 		const proof = [
 			address("11111111111111111111111111111111"),
 			payer,
 		] as const;
 		const expanded = withBubblegumProofAccounts(base, proof);
-		expect(expanded.accounts.slice(1).map(({ address }) => address)).toEqual(
+		expect(expanded.accounts.slice(0, 2)).toEqual(base.accounts);
+		expect(expanded.accounts.slice(2).map(({ address }) => address)).toEqual(
 			proof,
 		);
 		expect(() =>
@@ -992,5 +1001,408 @@ describe("LootboxClient transaction costs", () => {
 			accountFundingRentCeiling(getResultReceiptStateEncoder().fixedSize),
 		);
 		expect(quote.serviceVaultRent).toBe(890_880n);
+	});
+});
+
+/** A plain or deliberately unsupported Core asset, as a caller resolves it. */
+type CoreAsset = Extract<PrizeAsset, { kind: "core" }>;
+
+const CORE_ASSET = address("7RmhTYBS7Uv9PSNmJGX6tM8BjSn7HVbGdVgV6EtCNKLm");
+const CORE_COLLECTION = address("SysvarS1otHashes111111111111111111111111111");
+const CORE_TAG = 5;
+const SECOND_CORE_ASSET = address(
+	"SysvarRent111111111111111111111111111111111",
+);
+
+const unsupportedCoreAssets: readonly (readonly [string, CoreAsset])[] = [
+	["a collection", {
+		kind: "core",
+		asset: CORE_ASSET,
+		collection: CORE_COLLECTION,
+	}],
+	["plugin accounts", {
+		kind: "core",
+		asset: CORE_ASSET,
+		pluginAccounts: [{ address: SENDER, role: AccountRole.READONLY }],
+	}],
+];
+
+/** A Core-only bundle served from in-memory accounts, recording every RPC use. */
+async function coreClient(
+	stored: Readonly<{
+		bundleStatus: number;
+		fundedAssets: number;
+		assetCount?: 1 | 2;
+		claimedMask?: number;
+		reclaimedMask?: number;
+		openingStatus?: number;
+		bundleClosed?: boolean;
+	}>,
+) {
+	const assetCount = stored.assetCount ?? 1;
+	const payer = await generateKeyPairSigner();
+	const reads: Address[] = [];
+	const transport = sendRpc();
+	const template = LOOKUP_TABLE_MEMBER;
+	const openingAddress = SENDER;
+	const accounts = new Map<Address, Uint8Array>();
+	const rpc = {
+		...transport.rpc,
+		getAccountInfo: (key: Address) => ({
+			send: async () => {
+				reads.push(key);
+				const data = accounts.get(key);
+
+				return {
+					value: data
+						? {
+							data: [getBase64Decoder().decode(data), "base64"],
+							executable: false,
+							lamports: 1n,
+							owner: PROGRAM_ADDRESS,
+							rentEpoch: 0n,
+							space: BigInt(data.length),
+						}
+						: null,
+				};
+			},
+		}),
+		sendTransaction: (wire: string) => {
+			const request = transport.rpc.sendTransaction(
+				wire as Parameters<LootboxRpc["sendTransaction"]>[0],
+			);
+
+			return {
+				send: async () => {
+					const signature = await request.send();
+					// Delivery is confirmed by rereading the opening.
+					accounts.set(openingAddress, openingData(3));
+
+					return signature;
+				},
+			};
+		},
+	} as unknown as LootboxRpc;
+	const client = new LootboxClient(
+		"http://localhost:8899",
+		payer,
+		undefined,
+		{ rpc },
+	);
+	const [bundle] = await client.bundleAddress(template, 0);
+	const mints = new Uint8Array(128);
+	const amounts = new Uint8Array(32);
+	const kinds = new Uint8Array(4);
+
+	for (
+		const [index, asset] of [CORE_ASSET, SECOND_CORE_ASSET]
+			.slice(0, assetCount).entries()
+	) {
+		mints.set(getAddressEncoder().encode(asset), index * 32);
+		new DataView(amounts.buffer).setBigUint64(index * 8, 1n, true);
+		kinds[index] = CORE_TAG;
+	}
+
+	const openingData = (status: number) =>
+		Uint8Array.from(
+			getTemplateOpeningStateEncoder().encode({
+				template,
+				boxAuthority: SENDER,
+				beneficiary: SENDER,
+				rentRefund: SENDER,
+				consumerProgram: LOOKUP_TABLE_MEMBER,
+				consumerContext: new Uint8Array(32),
+				randomness: LOOKUP_TABLE_MEMBER,
+				sequence: 1n,
+				seedSlot: 2n,
+				entropy: new Uint8Array(32),
+				treasuryRevision: 0n,
+				eligibleBundleCount: 1,
+				status,
+				selectedBundle: 0,
+				selectedPoolItem: 0,
+				selectedPoolAsset: 0,
+				hasPoolAssignment: false,
+				claimedMask: stored.claimedMask ?? 0,
+				bump: 254,
+			}),
+		);
+
+	accounts.set(
+		template,
+		Uint8Array.from(
+			getTemplateStateEncoder().encode({
+				authority: payer.address,
+				boxMint: LOOKUP_TABLE_MEMBER,
+				oracleProgram: LOOKUP_TABLE_MEMBER,
+				oracleQueue: LOOKUP_TABLE_MEMBER,
+				id: 1n,
+				opensAt: 0n,
+				lockedAt: 0n,
+				totalBundles: 0n,
+				totalMinted: 0n,
+				remainingBundles: 0n,
+				pendingOpenings: 0n,
+				nextRequest: 0n,
+				nextAllocation: 0n,
+				revision: 0n,
+				manifestAccumulator: new Uint8Array(32),
+				manifestHash: new Uint8Array(32),
+				settlementBountyLamports: 0n,
+				resultReceiptRentLamports: 0n,
+				remainingResultReceipts: 0n,
+				remainingSettlementBounties: 0n,
+				name: new Uint8Array(32),
+				uri: new Uint8Array(200),
+				bundleCount: 0,
+				status: 0,
+				resultReceiptsEnabled: false,
+				bump: 254,
+				serviceVaultBump: 253,
+				remaining: [],
+			}),
+		),
+	);
+	accounts.set(
+		bundle,
+		Uint8Array.from(
+			getBundleStateEncoder().encode({
+				template,
+				quantity: 1n,
+				rentReserve: 0n,
+				mints,
+				commitments: new Uint8Array(128),
+				amounts,
+				claimed: new Uint8Array(32),
+				kinds,
+				decimals: new Uint8Array(4),
+				activatedRevision: 0n,
+				index: 0,
+				assetCount,
+				fundedAssets: stored.fundedAssets,
+				reclaimedMask: stored.reclaimedMask ?? 0,
+				status: stored.bundleStatus,
+				bump: 254,
+			}),
+		),
+	);
+	accounts.set(openingAddress, openingData(stored.openingStatus ?? 2));
+
+	if (stored.bundleClosed) accounts.delete(bundle);
+
+	const chainTemplate = await client.template(template);
+	reads.length = 0;
+
+	return {
+		client,
+		template: chainTemplate,
+		openingAddress,
+		reads,
+		sent: transport.sent,
+	};
+}
+
+/** Accounts of the one instruction in `sent` carrying `discriminator`. */
+function sentAccounts(
+	sent: readonly string[],
+	discriminator: number,
+): readonly Address[] {
+	const [instruction, ...others] = sent
+		.flatMap((wire) => decodeSent(wire).message.instructions)
+		.filter((instruction) =>
+			instruction.programAddress === LOOTBOX_PROGRAM_PROGRAM_ADDRESS &&
+			instruction.data?.[0] === discriminator
+		);
+
+	expect(others).toEqual([]);
+
+	return (instruction?.accounts ?? []).map((account) => account.address);
+}
+
+describe("LootboxClient Core assets", () => {
+	const plain: CoreAsset = { kind: "core", asset: CORE_ASSET };
+	const appendable = [{ label: "Core", quantity: 1n, assets: [plain] }];
+
+	it("funds a plain asset without trailing accounts", async () => {
+		const { client, template, sent } = await coreClient({
+			bundleStatus: 0,
+			fundedAssets: 0,
+		});
+
+		await client.appendBundles(template, appendable);
+
+		const accounts = sentAccounts(sent, FUND_CORE_ASSET_PRIZE_DISCRIMINATOR);
+		expect(accounts).toHaveLength(8);
+		expect(accounts.slice(3)).toEqual([
+			CORE_ASSET,
+			CORE_PROGRAM,
+			CORE_PROGRAM,
+			LOOKUP_TABLE_MEMBER,
+			NOOP_PROGRAM,
+		]);
+	});
+
+	it("claims a plain asset without trailing accounts", async () => {
+		const { client, openingAddress, sent } = await coreClient({
+			bundleStatus: 1,
+			fundedAssets: 1,
+		});
+
+		await client.claim(openingAddress, { assets: [plain] });
+
+		const accounts = sentAccounts(sent, CLAIM_CORE_ASSET_PRIZE_DISCRIMINATOR);
+		expect(accounts).toHaveLength(10);
+		expect(accounts.slice(5)).toEqual([
+			CORE_ASSET,
+			CORE_PROGRAM,
+			CORE_PROGRAM,
+			LOOKUP_TABLE_MEMBER,
+			NOOP_PROGRAM,
+		]);
+	});
+
+	it("reclaims a plain asset without trailing accounts", async () => {
+		const { client, template, sent } = await coreClient({
+			bundleStatus: 0,
+			fundedAssets: 1,
+		});
+
+		await client.cancelFundingBundle(template, [plain]);
+
+		const accounts = sentAccounts(
+			sent,
+			RECLAIM_CORE_ASSET_PRIZE_DISCRIMINATOR,
+		);
+		expect(accounts).toHaveLength(9);
+		expect(accounts.slice(4)).toEqual([
+			CORE_ASSET,
+			CORE_PROGRAM,
+			CORE_PROGRAM,
+			LOOKUP_TABLE_MEMBER,
+			NOOP_PROGRAM,
+		]);
+	});
+
+	describe.each(unsupportedCoreAssets)("with %s", (_, unsupported) => {
+		it("rejects funding before any RPC", async () => {
+			const { client, template, reads, sent } = await coreClient({
+				bundleStatus: 0,
+				fundedAssets: 0,
+			});
+
+			await expect(client.appendBundles(template, [{
+				label: "Core",
+				quantity: 1n,
+				assets: [unsupported],
+			}])).rejects.toMatchObject({ code: "INVALID_ASSET" });
+			expect(reads).toEqual([]);
+			expect(sent).toEqual([]);
+		});
+
+		it("rejects a pending claim before sending any slot", async () => {
+			const { client, openingAddress, sent } = await coreClient({
+				bundleStatus: 1,
+				fundedAssets: 2,
+				assetCount: 2,
+			});
+
+			await expect(client.claim(openingAddress, {
+				assets: [plain, { ...unsupported, asset: SECOND_CORE_ASSET }],
+			})).rejects.toMatchObject({ code: "INVALID_ASSET" });
+			expect(sent).toEqual([]);
+		});
+
+		it("rejects a pending reclaim before sending any slot", async () => {
+			const { client, template, sent } = await coreClient({
+				bundleStatus: 0,
+				fundedAssets: 2,
+				assetCount: 2,
+			});
+
+			await expect(client.cancelFundingBundle(template, [
+				plain,
+				{ ...unsupported, asset: SECOND_CORE_ASSET },
+			])).rejects.toMatchObject({ code: "INVALID_ASSET" });
+			expect(sent).toEqual([]);
+		});
+
+		it("ignores stale data when the claim already completed", async () => {
+			const { client, openingAddress, sent } = await coreClient({
+				bundleStatus: 1,
+				fundedAssets: 1,
+				openingStatus: 3,
+				bundleClosed: true,
+			});
+
+			await expect(
+				client.claim(openingAddress, { assets: [unsupported] }),
+			).resolves.toBeUndefined();
+			expect(sent).toEqual([]);
+		});
+
+		it("ignores stale data for an already delivered slot", async () => {
+			const { client, openingAddress, sent } = await coreClient({
+				bundleStatus: 1,
+				fundedAssets: 2,
+				assetCount: 2,
+				claimedMask: 0b01,
+			});
+
+			await client.claim(openingAddress, {
+				assets: [unsupported, { ...plain, asset: SECOND_CORE_ASSET }],
+			});
+
+			expect(
+				sentAccounts(sent, CLAIM_CORE_ASSET_PRIZE_DISCRIMINATOR)[5],
+			).toBe(SECOND_CORE_ASSET);
+		});
+
+		it("ignores stale data when the staged bundle is gone", async () => {
+			const { client, template, sent } = await coreClient({
+				bundleStatus: 0,
+				fundedAssets: 1,
+				bundleClosed: true,
+			});
+
+			await expect(
+				client.cancelFundingBundle(template, [unsupported]),
+			).resolves.toMatchObject({ address: template.address });
+			expect(sent).toEqual([]);
+		});
+
+		it("ignores stale data for an already reclaimed slot", async () => {
+			const { client, template, sent } = await coreClient({
+				bundleStatus: 0,
+				fundedAssets: 2,
+				assetCount: 2,
+				reclaimedMask: 0b01,
+			});
+
+			await client.cancelFundingBundle(template, [
+				unsupported,
+				{ ...plain, asset: SECOND_CORE_ASSET },
+			]);
+
+			expect(
+				sentAccounts(sent, RECLAIM_CORE_ASSET_PRIZE_DISCRIMINATOR)[4],
+			).toBe(SECOND_CORE_ASSET);
+		});
+
+		it("ignores stale data for a slot that is not funded", async () => {
+			const { client, template, sent } = await coreClient({
+				bundleStatus: 0,
+				fundedAssets: 1,
+				assetCount: 2,
+			});
+
+			await client.cancelFundingBundle(template, [
+				plain,
+				{ ...unsupported, asset: SECOND_CORE_ASSET },
+			]);
+
+			expect(
+				sentAccounts(sent, RECLAIM_CORE_ASSET_PRIZE_DISCRIMINATOR)[4],
+			).toBe(CORE_ASSET);
+		});
 	});
 });

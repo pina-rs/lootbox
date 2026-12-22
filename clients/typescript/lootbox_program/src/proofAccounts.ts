@@ -13,8 +13,9 @@ type InstructionWithAccountList<TProgram extends string> = Instruction<TProgram>
 export const MAX_BUBBLEGUM_PROOF_ACCOUNTS = 16;
 
 /**
- * Replace the scalar placeholder emitted for a Pina `remaining` account with
- * the real Bubblegum proof. Empty proofs are valid for full-canopy trees.
+ * Append the Bubblegum proof as readonly remaining accounts. Generated
+ * instructions carry only their fixed accounts. Empty proofs are valid for
+ * full-canopy trees.
  */
 export function withBubblegumProofAccounts<TProgram extends string>(
 	instruction: InstructionWithAccountList<TProgram>,
@@ -25,13 +26,10 @@ export function withBubblegumProofAccounts<TProgram extends string>(
 			`Bubblegum proofs may contain at most ${MAX_BUBBLEGUM_PROOF_ACCOUNTS} accounts`,
 		);
 	}
-	if (instruction.accounts.length === 0) {
-		throw new RangeError("instruction has no generated proof placeholder");
-	}
 	return Object.freeze({
 		...instruction,
 		accounts: Object.freeze([
-			...instruction.accounts.slice(0, -1),
+			...instruction.accounts,
 			...proofAccounts.map((address) =>
 				Object.freeze({ address, role: AccountRole.READONLY })
 			),

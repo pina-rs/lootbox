@@ -40,7 +40,9 @@ await lootbox.requestOpen(template, oracle, {
 
 The TypeScript client also provides `settle`, which verifies the oracle proof and allocates the predicted bundle in one atomic transaction. `claim` keeps each asset's setup and transfer atomic, partitions mixed bundles across transaction-size/account-bounded batches, and refetches the on-chain claim mask after each batch so interrupted delivery resumes safely. Claims are permissionless: when another relayer wins a race, the client treats an advanced mask or completed opening as progress and continues instead of resubmitting the same prize.
 
-PrizePool claims additionally require the selected leaf's current canonical Bubblegum metadata and a current or changelog-valid proof. Generated Rust, TypeScript, and Dart clients export proof-tail helpers that replace the generated placeholder with zero through 16 readonly proof nodes. Trees with greater depth need enough canopy to meet that limit.
+PrizePool claims additionally require the selected leaf's current canonical Bubblegum metadata and a current or changelog-valid proof. Generated Rust, TypeScript, and Dart clients export proof-tail helpers that append zero through 16 readonly proof nodes to the generated instruction. Trees with greater depth need enough canopy to meet that limit.
+
+The Rust CPI client appends the same tail on chain: `invoke_with_proof` on the standalone compressed NFT and stranded pool item instructions, and the `DepositPrizePoolItemWithProof`, `ClaimPrizePoolItemWithProof`, and `ReclaimPrizePoolItemWithProof` wrappers for the other pool paths.
 
 ## Verifying immutable results
 

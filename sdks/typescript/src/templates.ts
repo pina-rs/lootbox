@@ -5,6 +5,10 @@ import {
 	address,
 	type ReadonlyUint8Array,
 } from "@solana/kit";
+import {
+	isUnsupportedCoreAsset,
+	UNSUPPORTED_CORE_ASSET_MESSAGE,
+} from "./coreAsset.js";
 
 const U64_MAX = (1n << 64n) - 1n;
 export const MAX_TEMPLATE_BUNDLES = 1_024;
@@ -399,13 +403,10 @@ export function createTemplatePlan(
 					"compressed NFTs need a canonical identity and a complete bounded proof",
 				);
 			}
-			if (
-				asset.kind === "core" &&
-				(asset.collection || (asset.pluginAccounts?.length ?? 0) > 0)
-			) {
+			if (isUnsupportedCoreAsset(asset)) {
 				throw new TemplatePlanError(
 					"INVALID_ASSET",
-					"only plain uncollected Core assets without plugins are admitted",
+					UNSUPPORTED_CORE_ASSET_MESSAGE,
 				);
 			}
 			if (asset.kind === "prizePool") {

@@ -1,8 +1,9 @@
-//! Variable-length Bubblegum proof CPI helpers.
+//! Variable-length Bubblegum proof CPI helpers for prize pool items.
 //!
-//! Pina's fixed generated CPI surface currently renders a remaining-account
-//! slice as one placeholder account. These wrappers preserve the generated
-//! instruction data while accepting the protocol's variable proof-node slice.
+//! Pina's generated CPI surface carries only an instruction's fixed accounts.
+//! These wrappers preserve the generated instruction data while appending the
+//! protocol's variable proof-node slice. The compressed NFT and stranded pool
+//! item instructions are covered by [`crate::remaining_cpi`].
 
 use alloc::vec::Vec;
 
@@ -23,14 +24,14 @@ pub const MAX_BUBBLEGUM_PROOF_ACCOUNTS: usize = 16;
 const MAX_CPI_ACCOUNTS: usize = 64;
 
 #[derive(Clone, Copy)]
-struct AccountSpec<'a> {
+pub(crate) struct AccountSpec<'a> {
 	view: &'a AccountView,
 	writable: bool,
 	signer: bool,
 }
 
 impl<'a> AccountSpec<'a> {
-	const fn readonly(view: &'a AccountView) -> Self {
+	pub(crate) const fn readonly(view: &'a AccountView) -> Self {
 		Self {
 			view,
 			writable: false,
@@ -38,7 +39,15 @@ impl<'a> AccountSpec<'a> {
 		}
 	}
 
-	fn writable(view: &'a AccountView) -> Result<Self, ProgramError> {
+	pub(crate) const fn readonly_signer(view: &'a AccountView) -> Self {
+		Self {
+			view,
+			writable: false,
+			signer: true,
+		}
+	}
+
+	pub(crate) fn writable(view: &'a AccountView) -> Result<Self, ProgramError> {
 		if !view.is_writable() {
 			return Err(ProgramError::InvalidAccountData);
 		}
@@ -49,7 +58,7 @@ impl<'a> AccountSpec<'a> {
 		})
 	}
 
-	fn writable_signer(view: &'a AccountView) -> Result<Self, ProgramError> {
+	pub(crate) fn writable_signer(view: &'a AccountView) -> Result<Self, ProgramError> {
 		let mut result = Self::writable(view)?;
 		result.signer = true;
 		Ok(result)
@@ -63,14 +72,11 @@ fn assert_proof_bound(length: usize) -> ProgramResult {
 	Ok(())
 }
 
-fn invoke_with_proof(
-	program: &ProgramAccount<'_>,
-	fixed: &[AccountSpec<'_>],
-	proof_accounts: &[AccountView],
-	data: &[u8],
-	signers: &[Signer<'_, '_>],
-) -> ProgramResult {
-	assert_proof_bound(proof_accounts.len())?;
+/// Order the CPI accounts: the fixed accounts, then the readonly tail.
+pub(crate) fn compose_accounts<'a>(
+	fixed: &[AccountSpec<'a>],
+	proof_accounts: &'a [AccountView],
+) -> Result<(Vec<InstructionAccount<'a>>, Vec<&'a AccountView>), ProgramError> {
 	let count = fixed
 		.len()
 		.checked_add(proof_accounts.len())
@@ -92,6 +98,18 @@ fn invoke_with_proof(
 		instruction_accounts.push(InstructionAccount::readonly(account.address()));
 		account_views.push(account);
 	}
+	Ok((instruction_accounts, account_views))
+}
+
+pub(crate) fn invoke_with_proof(
+	program: &ProgramAccount<'_>,
+	fixed: &[AccountSpec<'_>],
+	proof_accounts: &[AccountView],
+	data: &[u8],
+	signers: &[Signer<'_, '_>],
+) -> ProgramResult {
+	assert_proof_bound(proof_accounts.len())?;
+	let (instruction_accounts, account_views) = compose_accounts(fixed, proof_accounts)?;
 	let instruction = InstructionView {
 		program_id: program.address(),
 		accounts: &instruction_accounts,
@@ -123,17 +141,9 @@ pub struct DepositPrizePoolItemWithProof<'account> {
 	pub ix: DepositPrizePoolItemIx,
 }
 
-impl DepositPrizePoolItemWithProof<'_> {
-	pub fn invoke(&self, program: &ProgramAccount<'_>) -> ProgramResult {
-		self.invoke_signed(program, &[])
-	}
-
-	pub fn invoke_signed(
-		&self,
-		program: &ProgramAccount<'_>,
-		signers: &[Signer<'_, '_>],
-	) -> ProgramResult {
-		let fixed = [
+impl<'account> DepositPrizePoolItemWithProof<'account> {
+	pub(crate) fn fixed_accounts(&self) -> Result<[AccountSpec<'account>; 11], ProgramError> {
+		Ok([
 			AccountSpec::writable_signer(self.authority)?,
 			AccountSpec::readonly(self.template),
 			AccountSpec::readonly(self.bundle),
@@ -145,10 +155,21 @@ impl DepositPrizePoolItemWithProof<'_> {
 			AccountSpec::readonly(self.log_wrapper),
 			AccountSpec::readonly(self.compression_program),
 			AccountSpec::readonly(self.system_program),
-		];
+		])
+	}
+
+	pub fn invoke(&self, program: &ProgramAccount<'_>) -> ProgramResult {
+		self.invoke_signed(program, &[])
+	}
+
+	pub fn invoke_signed(
+		&self,
+		program: &ProgramAccount<'_>,
+		signers: &[Signer<'_, '_>],
+	) -> ProgramResult {
 		invoke_with_proof(
 			program,
-			&fixed,
+			&self.fixed_accounts()?,
 			self.proof_accounts,
 			&self.ix.to_bytes()?,
 			signers,
@@ -177,17 +198,9 @@ pub struct ClaimPrizePoolItemWithProof<'account> {
 	pub ix: ClaimPrizePoolItemIx<'account>,
 }
 
-impl ClaimPrizePoolItemWithProof<'_> {
-	pub fn invoke(&self, program: &ProgramAccount<'_>) -> ProgramResult {
-		self.invoke_signed(program, &[])
-	}
-
-	pub fn invoke_signed(
-		&self,
-		program: &ProgramAccount<'_>,
-		signers: &[Signer<'_, '_>],
-	) -> ProgramResult {
-		let fixed = [
+impl<'account> ClaimPrizePoolItemWithProof<'account> {
+	pub(crate) fn fixed_accounts(&self) -> Result<[AccountSpec<'account>; 13], ProgramError> {
+		Ok([
 			AccountSpec::readonly(self.template),
 			AccountSpec::writable(self.opening)?,
 			AccountSpec::writable(self.bundle)?,
@@ -201,10 +214,21 @@ impl ClaimPrizePoolItemWithProof<'_> {
 			AccountSpec::readonly(self.log_wrapper),
 			AccountSpec::readonly(self.compression_program),
 			AccountSpec::readonly(self.system_program),
-		];
+		])
+	}
+
+	pub fn invoke(&self, program: &ProgramAccount<'_>) -> ProgramResult {
+		self.invoke_signed(program, &[])
+	}
+
+	pub fn invoke_signed(
+		&self,
+		program: &ProgramAccount<'_>,
+		signers: &[Signer<'_, '_>],
+	) -> ProgramResult {
 		invoke_with_proof(
 			program,
-			&fixed,
+			&self.fixed_accounts()?,
 			self.proof_accounts,
 			&self.ix.to_bytes()?,
 			signers,
@@ -232,17 +256,9 @@ pub struct ReclaimPrizePoolItemWithProof<'account> {
 	pub ix: ReclaimPrizePoolItemIx<'account>,
 }
 
-impl ReclaimPrizePoolItemWithProof<'_> {
-	pub fn invoke(&self, program: &ProgramAccount<'_>) -> ProgramResult {
-		self.invoke_signed(program, &[])
-	}
-
-	pub fn invoke_signed(
-		&self,
-		program: &ProgramAccount<'_>,
-		signers: &[Signer<'_, '_>],
-	) -> ProgramResult {
-		let fixed = [
+impl<'account> ReclaimPrizePoolItemWithProof<'account> {
+	pub(crate) fn fixed_accounts(&self) -> Result<[AccountSpec<'account>; 12], ProgramError> {
+		Ok([
 			AccountSpec::writable_signer(self.authority)?,
 			AccountSpec::readonly(self.template),
 			AccountSpec::readonly(self.box_mint),
@@ -255,10 +271,21 @@ impl ReclaimPrizePoolItemWithProof<'_> {
 			AccountSpec::readonly(self.log_wrapper),
 			AccountSpec::readonly(self.compression_program),
 			AccountSpec::readonly(self.system_program),
-		];
+		])
+	}
+
+	pub fn invoke(&self, program: &ProgramAccount<'_>) -> ProgramResult {
+		self.invoke_signed(program, &[])
+	}
+
+	pub fn invoke_signed(
+		&self,
+		program: &ProgramAccount<'_>,
+		signers: &[Signer<'_, '_>],
+	) -> ProgramResult {
 		invoke_with_proof(
 			program,
-			&fixed,
+			&self.fixed_accounts()?,
 			self.proof_accounts,
 			&self.ix.to_bytes()?,
 			signers,

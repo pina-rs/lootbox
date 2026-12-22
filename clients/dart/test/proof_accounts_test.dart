@@ -16,39 +16,32 @@ Instruction instruction(List<AccountMeta>? accounts) => Instruction(
 );
 
 void main() {
-  test('replaces the generated placeholder with zero or many proof nodes', () {
-    final base = instruction(const <AccountMeta>[
-      AccountMeta(address: fixed, role: AccountRole.writableSigner),
-      AccountMeta(address: placeholder, role: AccountRole.readonly),
-    ]);
+  test('appends zero or many proof nodes', () {
+    const signer = AccountMeta(
+      address: fixed,
+      role: AccountRole.writableSigner,
+    );
+    final base = instruction(const <AccountMeta>[signer]);
 
     expect(
       withBubblegumProofAccounts(base, const <Address>[]).accounts,
-      <AccountMeta>[
-        const AccountMeta(address: fixed, role: AccountRole.writableSigner),
-      ],
+      <AccountMeta>[signer],
     );
     final expanded = withBubblegumProofAccounts(base, const <Address>[
       placeholder,
       program,
     ]);
     expect(expanded.accounts, <AccountMeta>[
-      const AccountMeta(address: fixed, role: AccountRole.writableSigner),
+      signer,
       const AccountMeta(address: placeholder, role: AccountRole.readonly),
       const AccountMeta(address: program, role: AccountRole.readonly),
     ]);
   });
 
-  test('rejects missing placeholders and oversized proofs', () {
-    expect(
-      () => withBubblegumProofAccounts(instruction(null), const <Address>[]),
-      throwsStateError,
-    );
+  test('rejects oversized proofs', () {
     expect(
       () => withBubblegumProofAccounts(
-        instruction(const <AccountMeta>[
-          AccountMeta(address: placeholder, role: AccountRole.readonly),
-        ]),
+        instruction(null),
         List<Address>.filled(maxBubblegumProofAccounts + 1, fixed),
       ),
       throwsRangeError,

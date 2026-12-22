@@ -160,7 +160,7 @@ pub fn exclusive_collection_state_needs_migration(_data: &[u8]) -> bool {
 pub enum ExclusiveCollectionStateVersionError {
 	/// The bytes do not decode as this account's layout at all.
 	InvalidData,
-	/// The envelope names this account but the stored version predates this client: migrate the account on-chain, then retry.
+	/// The envelope names this account but the stored version predates this client. Lootbox's `Migrate` instruction rejects it and cannot upgrade it.
 	Stale { stored: u8 },
 	/// The envelope names this account but the stored version is newer than this client's schema: upgrade this client.
 	Future { stored: u8 },
@@ -183,7 +183,7 @@ impl core::fmt::Display for ExclusiveCollectionStateVersionError {
 }
 
 impl ExclusiveCollectionState {
-	/// Decodes current-version bytes and tells stale envelopes (migrate the account) apart from future ones (upgrade this client). The failure message mirrors the generated JavaScript decoder. For the strict current-only convenience returning `ProgramError`, see [`ExclusiveCollectionState::from_bytes`].
+	/// Decodes current-version bytes and tells stale envelopes (`Migrate` cannot upgrade them) apart from future ones (upgrade this client). The failure message mirrors the generated JavaScript decoder. For the strict current-only convenience returning `ProgramError`, see [`ExclusiveCollectionState::from_bytes`].
 	pub fn try_from_bytes(
 		data: &[u8],
 	) -> Result<&ExclusiveCollectionStateZc, ExclusiveCollectionStateVersionError> {

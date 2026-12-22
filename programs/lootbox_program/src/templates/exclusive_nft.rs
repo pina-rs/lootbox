@@ -145,6 +145,22 @@ pub struct ExclusiveAttachmentState {
 #[pda(seeds = [SEED_EXCLUSIVE_FEE_VAULT, attachment: Address])]
 pub struct FeeVault {}
 
+impl FeeVault {
+	/// Require `account` to be `attachment`'s vault at its recorded bump.
+	///
+	/// The sibling-account form of the stored-bump check, as for
+	/// [`ServiceVault`].
+	fn assert_stored_bump(account: &AccountView, bump: u8, attachment: &Address) -> ProgramResult {
+		let seeds = Self::seeds(attachment);
+
+		if !is_derived_address(account.address(), &seeds.as_slices(), bump, &ID) {
+			return Err(ProgramError::InvalidSeeds);
+		}
+
+		Ok(())
+	}
+}
+
 /// Emitted once per minted Exclusive Lootbox NFT.
 #[event(discriminator = LootboxEventType::ExclusiveNftMinted, migrations)]
 pub struct ExclusiveNftMintedEvent {
@@ -552,8 +568,7 @@ fn assert_attachment(
 
 /// Require the attachment's canonical zero-data System fee vault.
 fn assert_fee_vault(account: &AccountView, attachment: &Address, bump: u8) -> ProgramResult {
-	let seeds = FeeVault::seeds(attachment).with_bump(bump);
-	account.assert_seeds_with_bump(&seeds.as_slices(), &ID)?;
+	FeeVault::assert_stored_bump(account, bump, attachment)?;
 
 	if account.owner() != system::ID || !account.is_data_empty() {
 		return Err(lootbox_error(LootboxError::InvalidExclusiveCollection));

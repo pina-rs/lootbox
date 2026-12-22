@@ -602,9 +602,7 @@ fn core_asset_commands_refuse_plugin_accounts() {
 		parse(&fixed).expect("parses the fixed accounts");
 
 		let extended = [&fixed[..], &["--plugin-accounts", PK3]].concat();
-		let error = parse(&extended)
-			.err()
-			.expect("refuses the unsupported flag");
+		let error = parse(&extended).expect_err("refuses the unsupported flag");
 
 		assert_eq!(error.kind(), clap::error::ErrorKind::UnknownArgument);
 	}

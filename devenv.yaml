@@ -2,6 +2,10 @@
 inputs:
   ifiokjr-nixpkgs:
     url: github:ifiokjr/nixpkgs
+  # Separate monochange input so its updates do not move the other tools taken
+  # from ifiokjr-nixpkgs (surfpool, kani, pina, sbpf-linker, agave-4_2).
+  ifiokjr-nixpkgs-monochange:
+    url: github:ifiokjr/nixpkgs
   nixpkgs:
     url: github:NixOS/nixpkgs/nixpkgs-unstable
 

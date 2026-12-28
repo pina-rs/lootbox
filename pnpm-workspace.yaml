@@ -27,6 +27,9 @@ overrides:
   # through isomorphic-ws, so this floor applies to every ws.
   "cross-spawn@>=7.0.0 <7.1.1": 7.1.1
   ws: ">=8.23.0"
+  # GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr are fixed in domutils 4.1.0.
+  # The platform's html-to-react -> htmlparser2 stack still asks for 3.2.2.
+  "domutils@<=4.0.2": 4.1.2
 
 nodeVersion: 24.13.0
 
@@ -34,10 +37,5 @@ nodeVersion: 24.13.0
 # read it for Dependabot alerts. CI still installs the exact version from
 # packageManager via pnpm/action-setup.
 pmOnFail: ignore
-# picomatch <=4.0.7 (GHSA-fc5q-39xc-vjpf) is a ReDoS with no patched release.
-# vitest and vite pull it for globbing. Drop this when a fixed picomatch ships.
-auditConfig:
-  ignoreGhsas:
-    - GHSA-fc5q-39xc-vjpf
 minimumReleaseAgeExclude:
   - codama-renderers-dart@0.5.8

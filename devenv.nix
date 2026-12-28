@@ -585,10 +585,7 @@ in
         check \
         -D warnings \
         advisories bans sources
-      # picomatch <=4.0.7 (GHSA-fc5q-39xc-vjpf) is a ReDoS with no patched
-      # release. vitest and vite pull it for globbing. Drop the ignore when a
-      # fixed picomatch ships.
-      pnpm audit --audit-level high --ignore GHSA-fc5q-39xc-vjpf
+      pnpm audit --audit-level high
     '';
     "verify:all".exec = ''
       set -euo pipefail

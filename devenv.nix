@@ -1,6 +1,7 @@
 { pkgs, inputs, ... }:
 let
   custom = inputs.ifiokjr-nixpkgs.packages.${pkgs.stdenv.hostPlatform.system};
+  customMonochange = inputs.ifiokjr-nixpkgs-monochange.packages.${pkgs.stdenv.hostPlatform.system};
   kani = custom.kani.overrideAttrs (_: {
     # kani-compiler loads the driver from Kani's pinned rustup toolchain at
     # runtime, so it is intentionally absent while the bundle is packaged.
@@ -78,7 +79,7 @@ in
     # compute-unit baseline were built with.
     custom.agave-4_2
     kani
-    custom.monochange
+    customMonochange.monochange
     custom.pina
     custom.sbpf-linker
     custom.surfpool
@@ -449,7 +450,7 @@ in
       pnpm --dir apps/web lint
       pnpm --dir apps/platform check
       (cd sdks/dart && dart analyze --fatal-infos --fatal-warnings)
-      ${custom.monochange}/bin/monochange check
+      ${customMonochange.monochange}/bin/monochange check
     '';
     "security:audit".exec = ''
       set -euo pipefail
